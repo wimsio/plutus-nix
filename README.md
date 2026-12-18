@@ -95,10 +95,6 @@ The first command should print **9.6.7**. A different compiler outside the shell
 
 The repository tag, CLI, Studio and Cabal package have independent version numbers. See the [Nix shell](cli/nix/shell.nix) and [Cabal constraints](cli/cabal.project) for the pins.
 
-<p align="center">
-  <img src="./images/gui.png" alt="Coxy Plutus Studio" >
-</p>
-
 
 ## Automated CLI
 
