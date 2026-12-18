@@ -1,429 +1,280 @@
-# 🧠 Plutus Smart Contracts Setup Guide with Nix & Cabal
+# Plutus Nix v1.2.8
 
-<img src="https://github.com/user-attachments/assets/fe3da9b9-c2cf-4c2a-8ad6-b66e543e530a" alt="placeholder" width="80" height="50">
-**Pheidippides — rapid Plutus Application Development (rPAD)**
+**Coxy Plutus Local Studio and automated CLI for Cardano smart contracts**
 
-Aim: To promote rapid, easy learning, simplification, and development on Cardano. Just like a Greek messenger Pheidippides, who ran to deliver good news of victory, rPAD aims to quickly deliver quick dApps to Cardano communities.
+<p align="center">
+  <img src="./images/plutus-local-studio.png" alt="Coxy Plutus Studio" >
+</p>
 
-Welcome to the Plutus development onboarding guide! This document walks you through:
+Build a Haskell validator, export a test script and run its tests with **GHC 9.6.7** and **Plutus 1.72.0.0**. Choose the command line for repeatable builds or the local browser interface for editing contracts and planning testnet transactions.
 
-* Installing **Nix** (with **flakes** + `nix-command`) on **Ubuntu, Fedora, Arch, Windows WSL2, and Windows native**
-* Entering a reproducible dev shell
-* Building with **Cabal**
-* Understanding the **Vesting** contracts and utilities
+[Install](#installation) · [CLI](#automated-cli) · [Contracts](#contract-catalogue) · [Tests](#tests) · [Studio](#coxy-plutus-local-studio) · [Troubleshooting](#troubleshooting) · [Changes since v1.2.7](https://github.com/wimsio/plutus-nix/compare/v1.2.7...v1.2.8)
 
-> 📂 NOTE: Detailed tutorials live in `/code/wspace/lecture`.
+<p align="center">
+  <img src="./images/cli.png" alt="Coxy Plutus Studio" >
+</p>
 
----
+| Workspace | Start here | Targets | Test suites |
+| --- | --- | ---: | ---: |
+| [Automated CLI 0.3.0](cli/) | `cd cli` then `bash start.sh --jobs 1` | 16 | 7 |
+| [Coxy Plutus Local Studio 0.4.4](studio/) | `cd studio` then `bash start-studio.sh --external-node --build-mode nix` | 18 | 9 |
 
-## 📚 Table of Contents
+Each directory contains its own Cabal package, sources and Nix environment. **Edits in one workspace do not propagate to the other.** Run commands from the directory you intend to change. The root flake and [original lecture materials](code/wspace/lecture/) belong to the earlier workflow.
 
-1. [🧰 Prerequisites](#1-🧰-prerequisites)
-2. [⚙️ Environment Setup (Nix + Flakes)](#2-⚙️-environment-setup-nix--flakes)
+> **Development and testnet use only.** These examples include incomplete validators and research code. A successful build or passing test does not establish that a contract can safely hold funds. Read the [migration limitations](cli/docs/MIGRATION.md) before reusing code.
 
-   * 2.1 [Ubuntu](#21-ubuntu)
-   * 2.2 [Fedora](#22-fedora)
-   * 2.3 [Arch](#23-arch)
-   * 2.4 [Windows (WSL2)](#24-windows-wsl2)
-   * 2.5 [Windows (Native)](#25-windows-native)
-   * 2.6 [Verify Your Setup](#26-verify-your-setup)
-3. [📦 Building the Project](#3-📦-building-the-project)
-4. [📁 Folder Structure](#4-📁-folder-structure)
-5. [🔍 Understanding the Contracts](#5-🔍-understanding-the-contracts)
+## Installation
 
-   * 5.1 [Basic Vesting](#51-basic-vesting)
-   * 5.2 [Parameterized Vesting](#52-parameterized-vesting)
-6. [🔧 Utilities Breakdown](#6-🔧-utilities-breakdown)
-7. [🧪 Testing and Debugging](#7-🧪-testing-and-debugging)
-8. [📖 Glossary of Terms](#8-📖-glossary-of-terms)
-9. [📝 License and Contributions](#9-📝-license-and-contributions)
+### 1. Prepare Ubuntu and clone the release
 
-From Zero to Hero Haskell Plutus Flake.nix Template
+Use a regular user account on x86-64 Ubuntu 24.04. The automated installer targets Debian-based Linux. For Windows, use Ubuntu under WSL2 with systemd enabled and keep the checkout in the Linux home directory. WSL2 has not been validated for this release.
 
-![image](https://github.com/user-attachments/assets/b6a0150c-e1cc-4fe9-91d9-46eac28deb29)
-
-![image](https://github.com/user-attachments/assets/e6206f18-9231-42ed-8456-10a936e21b15)
-
-[Coming... Offchain Helios](https://github.com/wimsio/coxygen/wiki/Helios-Haskell-Smart-Contract-Development)
-
----
-
-## 1. 🧰 Prerequisites
-
-* **Git** CLI
-* **Nix** (we’ll install it below with flakes enabled)
-* Optional: **VS Code** + [Haskell extension](https://marketplace.visualstudio.com/items?itemName=haskell.haskell)
-
----
-
-## 2. ⚙️ Environment Setup (Nix + Flakes)
-
-### Start with # 🚀 NIX SETUP.md Tutorial (with Problems & Solutions) file in this directory
-
-> We recommend **multi-user (daemon) installs** on Linux and **WSL2** for Windows. Flakes are enabled via `NIX_CONFIG` or `/etc/nix/nix.conf`.
-
-### 🔧 Common shell snippet (Linux/WSL)
-
-Add to `~/.bashrc` (or `~/.zshrc`) to always load Nix and enable flakes:
+Start with one build job on an 8 GB machine. Prefer 16 GB or more and plan for at least 80 GiB of free space for an uncached build. Actual storage varies. Internet access is needed for Nix, Hackage and the Cardano Haskell Packages repository (CHaP). Local compilation requires no wallet or running node.
 
 ```bash
-# Nix profile (added by me)
-if [ -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]; then
-  . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-elif [ -e "$HOME/.nix-profile/etc/profile.d/nix.sh" ]; then
-  . "$HOME/.nix-profile/etc/profile.d/nix.sh"
-fi
-
-# Enable Nix experimental features for this shell
-export NIX_CONFIG="experimental-features = nix-command flakes"
+sudo apt-get update
+sudo apt-get install -y git curl ca-certificates python3
+git clone --branch v1.2.8 https://github.com/wimsio/plutus-nix.git plutus-nix-v1.2.8
+cd plutus-nix-v1.2.8
 ```
 
-> ✅ **System-wide alternative** (Linux/WSL):
-> Create `/etc/nix/nix.conf` (no need for the `export` above if you do this):
->
-> ```conf
-> experimental-features = nix-command flakes
-> ```
+Cloning a tag gives you a detached checkout. Before editing, create a branch with `git switch -c work-v1.2.8`. If you already have a working checkout, you can keep it intact and create a separate directory with `git worktree add --detach ../plutus-nix-v1.2.8 v1.2.8` after fetching tags.
 
----
+### 2. Install GHC 9.6.7 through Nix
 
-### 2.1 Ubuntu
+From the repository root, choose **one** installation path. Nix supplies GHC, Cabal and the required native libraries inside the project shell. You can keep your existing system compiler.
 
-**Install (daemon):**
+**First installation** — run the bundled setup wrapper.
 
 ```bash
-sh <(curl -L https://nixos.org/nix/install) --daemon
-. /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+cd cli
+chmod u+x plutus scripts/*.sh
+bash start.sh --jobs 1
 ```
 
-**Optional system-wide flakes:**
+The wrapper calls `bash plutus setup`. It checks host tools, reuses working Nix or invokes the upstream installer, checks the compiler, updates package indexes, builds, exports and runs tests. Review installation prompts. Run the wrapper as your normal user. It can request administrator access for host packages or Nix installation.
+
+**Existing Nix installation** — from the repository root, skip host setup.
 
 ```bash
-sudo mkdir -p /etc/nix
-echo 'experimental-features = nix-command flakes' | sudo tee /etc/nix/nix.conf
+cd cli
+chmod u+x plutus scripts/*.sh
+./plutus all --jobs 1
 ```
 
----
+The CLI enables flakes for each invocation and accepts the cache settings in [flake.nix](cli/flake.nix). Review those settings before running it. The optional `--configure-caches` flag changes daemon configuration and is unnecessary for the default workflow.
 
-### 2.2 Fedora
+### 3. Verify the compiler
 
-> SELinux is enabled by default. If the daemon won’t start, check `journalctl -u nix-daemon`.
-
-**Install (daemon):**
+From `cli/`, run the environment check and open the pinned shell.
 
 ```bash
-sh <(curl -L https://nixos.org/nix/install) --daemon
-. /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-sudo systemctl enable --now nix-daemon
+./plutus doctor
+./plutus shell
 ```
 
-**Optional system-wide flakes:**
+Inside that shell, run the following commands.
 
 ```bash
-sudo mkdir -p /etc/nix
-echo 'experimental-features = nix-command flakes' | sudo tee /etc/nix/nix.conf
+ghc --numeric-version
+cabal --version
+pkg-config --modversion libsodium libsecp256k1 libblst
+exit
 ```
 
----
+The first command should print **9.6.7**. A different compiler outside the shell is normal.
 
-### 2.3 Arch
+| Component | Release setting |
+| --- | --- |
+| Nix shell / compiler | `ghc96` / `ghc967` |
+| GHC / base | 9.6.7 / 4.18.x |
+| Plutus Core, Ledger API, Tx and Tx Plugin | 1.72.0.0 |
+| Compiler plugin | `Plinth.Plugin` |
+| Ledger language / UPLC target | Plutus V2 / 1.0.0 |
+| Cabal package | `coxy-plutus-nix` 0.2.0.0 |
 
-**Install (daemon):**
+The repository tag, CLI, Studio and Cabal package have independent version numbers. See the [Nix shell](cli/nix/shell.nix) and [Cabal constraints](cli/cabal.project) for the pins.
+
+<p align="center">
+  <img src="./images/gui.png" alt="Coxy Plutus Studio" >
+</p>
+
+
+## Automated CLI
+
+Run these commands in `cli/`. To repeat the full workflow, use `./plutus all --jobs 1`. To diagnose a failure, run only the stage you need.
+
+| Command | Action |
+| --- | --- |
+| `./plutus help`, `./plutus version` | Show options or the CLI version |
+| `./plutus bootstrap` | Install missing host tools and Nix without building |
+| `./plutus doctor` | Check GHC, Cabal, pkg-config and native libraries |
+| `./plutus targets` | List the CLI contract and test targets |
+| `./plutus update` | Refresh Hackage and CHaP indexes |
+| `./plutus build --jobs 1` | Build all components with tests enabled |
+| `./plutus export --jobs 1` | Run the compiler smoke check and process every target |
+| `./plutus test --jobs 1` | Run the seven Cabal suites independently |
+| `./plutus all --skip-update --jobs 1` | Repeat with previously downloaded package indexes |
+| `./plutus shell` | Enter the pinned development shell |
+| `./plutus cabal …` | Pass arguments to Cabal inside the shell |
+| `./plutus status`, `./plutus diagnostics` | Inspect the latest run or collect a local failure report |
+
+### First exercise — build and test vesting
+
+After setup, open [Vesting.hs](cli/src/targets/vesting/Vesting.hs). Find `mkVestingValidator` and inspect how the beneficiary signature is checked. Build the executable, run the corresponding tests and export to a fresh directory.
 
 ```bash
-sh <(curl -L https://nixos.org/nix/install) --daemon
-. /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-sudo systemctl enable --now nix-daemon
+./plutus cabal build exe:compile-vesting -j1
+./plutus cabal test test:vesting-tests -j1 --test-show-details=direct
+mkdir -p artifacts
+out=$(mktemp -d "$PWD/artifacts/vesting-XXXXXX")
+./plutus cabal run exe:compile-vesting -- "$out"
+ls -lh "$out"
 ```
 
-**Optional system-wide flakes:**
+Compare the result with [ParameterizedVesting.hs](cli/src/targets/parameterized-vesting/ParameterizedVesting.hs). An executable build produces a program. Running that program writes the example artifacts. Neither step submits a transaction.
+
+Batch exports go to `cli/artifacts/run-*/`. Review `cli/logs/cli/run-*/` for the session log, stage results, `compile-summary.tsv` and `test-summary.tsv` when those stages run. The starter target reports `PASS_DECODE_ONLY`.
+
+## Contract catalogue
+
+Each target maps to a Cabal executable named `compile-<target>`. The first 16 are in both packages. The final two are registered only in [Studio’s Cabal file](studio/coxy-plutus-nix.cabal). Select a target to open its runner.
+
+| Target | Purpose | Workspace |
+| --- | --- | --- |
+| [`escrow`](cli/app/escrow/Main.hs) | Study the original escrow spending conditions. | Both |
+| [`escrow-v2`](cli/app/escrow-v2/Main.hs) | Compare the second escrow revision with the original. | Both |
+| [`escrow-v3`](cli/app/escrow-v3/Main.hs) | Explore the third revision of the escrow validator. | Both |
+| [`project-escrow`](cli/app/project-escrow/Main.hs) | Coordinate project-level escrow with related validators. | Both |
+| [`milestone`](cli/app/milestone/Main.hs) | Model payment against a project milestone. | Both |
+| [`dispute`](cli/app/dispute/Main.hs) | Evaluate the dispute branch of a project settlement. | Both |
+| [`vesting`](cli/app/vesting/Main.hs) | Check the beneficiary signature and time conditions. | Both |
+| [`parameterized-vesting`](cli/app/parameterized-vesting/Main.hs) | Apply vesting parameters before exporting a script. | Both |
+| [`voting`](cli/app/voting/Main.hs) | Model voting rules and vote validation. | Both |
+| [`auction`](cli/app/auction/Main.hs) | Explore bidding and auction settlement. | Both |
+| [`amm`](cli/app/amm/Main.hs) | Study token reserves and automated market making. | Both |
+| [`template`](cli/app/template/Main.hs) | Use a minimal validator as a starting point. | Both |
+| [`universal`](cli/app/universal/Main.hs) | Compose configurable spending rules. | Both |
+| [`lock-unlock`](cli/app/lock-unlock/Main.hs) | Exercise a lock and unlock flow. | Both |
+| [`datred`](cli/app/datred/Main.hs) | Compare datum and redeemer values. Equality alone does not establish ownership. | Both |
+| [`starter`](cli/app/starter/Main.hs) | Decode inputs in a teaching skeleton. No deployable script is exported. | Both |
+| [`stableswap`](studio/app/stableswap/Main.hs) | Study a two-asset stable pool with an integer invariant witness. | Studio |
+| [`v4-pool`](studio/app/v4-pool/Main.hs) | Explore a bounded-price pool with virtual reserves and controlled fees. | Studio |
+
+Read the implementations under [CLI targets](cli/src/targets/) or [Studio targets](studio/src/targets/). Project escrow, milestone and dispute share [split types and helpers](cli/src/targets/split-common/). The original [Mint](code/wspace/lecture/Mint.hs) and [Donation](code/wspace/lecture/Donation.hs) lessons are separate from the automated targets.
+
+**Version names matter.** Escrow V2 and V3 are revisions of an application. The `v4-pool` name describes a pool design. All three use the Plutus V2 ledger target. The [DEX research notes](studio/docs/DEX-POOLS.md) explain the limitations of the two pool models.
+
+## Tests
+
+| Cabal suite | Coverage | Workspace |
+| --- | --- | --- |
+| `escrow-tests` | Original escrow behavior | Both |
+| `escrow-v2-tests` | Second escrow revision | Both |
+| `escrow-v3-tests` | Third escrow revision | Both |
+| `vesting-tests` | Vesting conditions | Both |
+| `parameterized-vesting-tests` | Parameterized vesting conditions | Both |
+| `teaching-tests` | Teaching modules and helpers | Both |
+| `escrow-uplc-tests` | Compiled escrow code evaluated as UPLC | Both |
+| `dex-pool-tests` | DEX pool arithmetic and rules | Studio |
+| `dex-uplc-tests` | Compiled DEX scripts evaluated as UPLC | Studio |
+
+From `cli/`, run the full suite or isolate compiled escrow evaluation.
 
 ```bash
-sudo mkdir -p /etc/nix
-echo 'experimental-features = nix-command flakes' | sudo tee /etc/nix/nix.conf
+./plutus test --jobs 1
+./plutus cabal test test:escrow-uplc-tests -j1 --test-show-details=direct
 ```
 
----
-
-### 2.4 Windows (WSL2)
-
-> **Recommended** Windows path for Plutus dev.
-
-**Enable systemd in WSL (once):**
+For all nine suites, start from the repository root and use the Studio shell. This also works independently of the web interface.
 
 ```bash
-sudo tee /etc/wsl.conf >/dev/null <<'EOF'
-[boot]
-systemd=true
-EOF
-```
-
-Then, in **Windows PowerShell**:
-
-```powershell
-wsl --shutdown
-```
-
-Reopen Ubuntu (WSL).
-
-**Install (daemon) inside WSL:**
-
-```bash
-sh <(curl -L https://nixos.org/nix/install) --daemon
-. /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
-sudo systemctl enable --now nix-daemon
-```
-
-**Optional system-wide flakes (inside WSL):**
-
-```bash
-sudo mkdir -p /etc/nix
-echo 'experimental-features = nix-command flakes' | sudo tee /etc/nix/nix.conf
-```
-
----
-
-### 2.5 Windows (Native)
-
-> Native Nix on Windows is evolving. Prefer WSL2 if possible. If you proceed natively, enable flakes via **PowerShell**:
-
-**User-level persistent env:**
-
-```powershell
-setx NIX_CONFIG "experimental-features = nix-command flakes"
-```
-
-(Reopen PowerShell.)
-
-**Optional profile for immediate effect:**
-
-```powershell
-if (!(Test-Path $PROFILE)) { New-Item -Type File -Path $PROFILE -Force | Out-Null }
-Add-Content $PROFILE '$env:NIX_CONFIG = "experimental-features = nix-command flakes"'
-```
-
-**If you use Git Bash/MSYS**, you can add the same Linux snippet to `~/.bashrc` and adjust any profile paths installed by the native Nix package.
-
----
-
-### 2.6 Verify Your Setup
-
-```bash
-nix --version
-nix flake --help
-nix doctor
-```
-
-On Linux/WSL:
-
-```bash
-systemctl status nix-daemon
-```
-
----
-
-## 3. 📦 Building the Project
-
-### a) Clone and Enter
-
-```bash
-git clone <your-repo-url>
-cd plutus-nix
-```
-
-### b) Enter the Dev Shell (flakes)
-
-```bash
-nix develop
-```
-
-If not using flakes:
-
-```bash
-nix-shell
-```
-
-### c) Build with Cabal
-
-```bash
+cd studio
+nix --extra-experimental-features 'nix-command flakes' develop .#ghc96
+ghc --numeric-version
 cabal update
-cabal build all
+cabal build all --enable-tests -j1
+cabal test all -j1 --test-show-details=direct
+exit
 ```
 
-This builds both the **`Utilities`** library and the **`wspace`** smart contract/test modules.
+To isolate the DEX tests inside that shell, use `cabal test test:dex-pool-tests test:dex-uplc-tests -j1 --test-show-details=direct`. The UPLC suites exercise compiled code. They do not confirm live network acceptance.
 
----
+### CLI self-test workaround for v1.2.8
 
-## 4. 📁 Folder Structure
-
-```text
-plutus-nix/
-├── .devcontainer/
-├── .vscode/
-├── code/
-│   ├── dist-newstyle/
-│   ├── nix/
-│   ├── Utilities/
-│   │   ├── src/
-│   │   │   └── Utilities/
-│   │   │       ├── Conversions.hs
-│   │   │       ├── PlutusTx.hs
-│   │   │       ├── Serialise.hs
-│   │   │       └── Utilities.hs
-│   │   ├── Utilities.cabal
-│   │   └── hie.yaml
-│   ├── wspace/
-│   │   ├── assets/
-│   │   ├── lecture/
-│   │   │   ├── CGPlutusUtilsv1.hs
-│   │   │   ├── CGTime.hs
-│   │   │   ├── ParameterizedVesting.hs
-│   │   │   └── Vesting.hs
-│   │   ├── test/
-│   │   │   ├── CGPlutusUtilsSpec.hs
-│   │   │   ├── CGTimeSpec.hs
-│   │   │   ├── VestingSpec.hs
-│   │   │   ├── ParameterizedVestingSpec.hs
-│   │   │   ├── Spec.hs
-│   │   │   └── Main.hs
-│   │   ├── docs/
-│   │   ├── Tutorials.md
-│   │   ├── cabal.project
-│   │   └── wspace.cabal
-├── .gitignore
-├── flake.nix
-└── README.md
-```
-
----
-
-## 5. 🔍 Understanding the Contracts
-
-### 5.1 Basic Vesting
-
-* **File**: `lecture/Vesting.hs`
-* Validates that:
-
-  * A transaction is signed by the **beneficiary**
-  * The **deadline** has been reached
-
-### 5.2 Parameterized Vesting
-
-* **File**: `lecture/ParameterizedVesting.hs`
-* Accepts:
-
-  * `beneficiary :: PubKeyHash`
-  * `deadline :: POSIXTime`
-* Uses `liftCode` to embed these at compile time
-
----
-
-## 6. 🔧 Utilities Breakdown
-
-### Address Utilities
-
-* **File**: `lecture/CGPlutusUtilsv1.hs`
-
-  * Decode Bech32 → PubKeyHash
-  * Encode PubKeyHash → Bech32 (mainnet/testnet)
-
-### Time Utilities
-
-* **File**: `lecture/CGTime.hs`
-
-  * POSIX, ISO8601, UTC conversions
-  * Time arithmetic: add/diff/getNow
-
----
-
-## 7. 🧪 Testing and Debugging
-
-### Test Entry
-
-```haskell
-main :: IO ()
-main = defaultMain tests
-```
-
-### Test Files
-
-```text
-test/
-├── CGPlutusUtilsSpec.hs
-├── CGTimeSpec.hs
-├── VestingSpec.hs
-├── ParameterizedVestingSpec.hs
-├── Spec.hs
-└── Main.hs
-```
-
-Run tests via:
+The tagged [self-test](cli/scripts/cli-self-test.sh) copies `install.sh`, but the wrapper shipped as [start.sh](cli/start.sh). This affects the mock harness. Normal setup uses `start.sh`. From `cli/`, run the harness with a temporary link that is removed on exit.
 
 ```bash
-cabal test all
+(
+  set -e
+  ln -s start.sh install.sh
+  trap 'unlink install.sh' EXIT
+  ./plutus self-test
+)
 ```
 
----
+If `install.sh` already exists, the link command stops the block without replacing it. The harness simulates Nix and Cabal. Use the real suites above to validate Haskell changes.
 
-## 8. 📖 Glossary of Terms
+## Coxy Plutus Local Studio
 
-| Term                     | Description                                         |
-| ------------------------ | --------------------------------------------------- |
-| **POSIXTime**            | Seconds since the Unix epoch                        |
-| **PubKeyHash (PKH)**     | Hash of a wallet's public key                       |
-| **Validator**            | The on-chain logic for validation                   |
-| **ScriptContext**        | Transaction context during validation               |
-| **liftCode / applyCode** | Embeds values directly into compiled code           |
-| **Bech32**               | Human-readable address format for Cardano           |
-| **txSignedBy**           | Checks if a transaction is signed by a specific PKH |
-| **Utilities Library**    | Helper functions for off-chain dev/test             |
-| **Cabal / Nix**          | Build and environment tools for Haskell & Plutus    |
+### Start a local editing session
 
-### 🆕 Additional Glossary Terms
+From the repository root, run the launcher as your regular user.
 
-| Term      | Description                                            |
-| --------- | ------------------------------------------------------ |
-| **UTxO**  | Unspent transaction output, Cardano’s accounting model |
-| **Datum** | On-chain data attached to UTxOs                        |
-| **GADT**  | Generalized Algebraic Data Type in Haskell             |
-| **HRP**   | Human-Readable Part of a Bech32 string                 |
-
----
-
-## 9. 📝 License and Contributions
-
-### License
-
-```
-MIT License
-
-Copyright (c) 2025 Women In Move Solutions (Pty) Ltd & Coxygen Global (Pty) Ltd
-...
+```bash
+cd studio
+bash start-studio.sh --version
+bash start-studio.sh --external-node --build-mode nix
 ```
 
-### Author & Ownership
+Open **[http://127.0.0.1:8766](http://127.0.0.1:8766)** and keep the terminal open. This command skips managed node startup and leaves submission disabled. You can edit and build without a synced node. Chain queries require a working testnet connection. Press **Ctrl+C** to stop the server.
 
-* **Author:** Bernard Sibanda
-* **Company:** Coxygen Global (Pty) Ltd
-* **Date:** 27 September, 2025
+### First Studio workflow
 
-**Who is Bernard Sibanda?** (Professional Intro omitted here for brevity; keep your original “Professional Introduction” section beneath this license block as-is.)
+1. Open **Prerequisites** and select **Check environment**. Check the Nix and compiler results before building.
+2. In **Explorer**, open a vesting example. Use **Save source**, then **Compile**. Review the compiler output in **Console**.
+3. Select **Test** and run the associated suite. Check the result before using any generated script.
+4. Use **Designer** to describe a contract and its transaction requirements. Review the generated source before compiling.
+5. Open **Blueprint** to import a CIP-57 JSON blueprint and inspect the datum and redeemer schemas.
+6. Use **Transactions** to select inputs, outputs, fees and collateral. Review the unsigned transaction before any external signing step.
 
----
+### Optional transaction runtimes
 
-## 🔧 Troubleshooting (Quick)
+The built-in workflow is available without installing JavaScript SDKs. For experimental [Lucid Evolution](studio/plutus-studio/lucid/package.json) or [Helios](studio/plutus-studio/helios/package.json) builds, install Node.js 20 or newer and npm. Verify them with `node --version` and `npm --version`. In **Transactions**, use the matching **Install … SDK & check** control, select the runtime and review the generated transaction or exported source kit.
 
-* **`nix flake` unknown:** Ensure your shell loaded the snippet or `/etc/nix/nix.conf` has `experimental-features = nix-command flakes`.
-* **Daemon issues (Linux/WSL):**
+### Optional managed Preprod session
 
-  ```bash
-  sudo systemctl status nix-daemon
-  journalctl -u nix-daemon -e
-  ```
+**The default launcher enables submission on Preprod.** Use this mode only when you intend to work with test transactions. Stop the editing session first. From `studio/`, run the following command.
 
-  On WSL, confirm `/etc/wsl.conf` has `systemd=true` and you ran `wsl --shutdown`.
-* **`nix develop` not found:** You’re not on flakes; either enable flakes or use `nix-shell`.
-* **Cabal can’t find GHC:** Enter the Nix dev shell first (`nix develop`) so toolchains are pinned.
+```bash
+bash start-studio.sh --build-mode nix
+```
 
----
+Use **Prerequisites** to check Docker and node dependencies. Check available disk space before starting a Dingo node or importing a Mithril snapshot. Use **Start / resume node** and wait for readiness before querying UTxOs. A running container alone does not establish sync. Use **Stop node** when finished. Do not delete existing volumes to resolve a startup delay.
 
+For an existing node, use `--external-node` with `--network preprod` or `--network preview`, `--cardano-cli` and `--node-socket` pointing to your local installation. Run `bash start-studio.sh --help` for syntax. Keep Studio on loopback and exclude generated local state from commits.
+
+## Troubleshooting
+
+| Symptom | Next check |
+| --- | --- |
+| Wrong GHC version | Confirm the working directory, then run `./plutus doctor` in `cli/`. Use the project shell for manual Cabal commands. |
+| Nix installed but unavailable | Reopen the terminal and run `nix --version`. For a systemd daemon installation, check `systemctl status nix-daemon`. |
+| Permission denied in the export or test stage | From `cli/`, run `chmod u+x plutus scripts/*.sh`. The runners invoke the environment checker directly. |
+| Package index missing | Run `./plutus update` before using `--skip-update`. Keep the release lock file and package constraints intact. |
+| Build runs out of resources | Use one job. Check `df -h . /nix` and avoid running two builds at the same time. |
+| Studio port is busy | For a different port use `bash start-studio.sh --external-node --port 8767`. Only one server can own a given workspace. |
+| CLI cannot find a DEX test | Run the test from the Studio shell. Compare the [CLI manifest](cli/scripts/test-targets.txt) with the [Studio manifest](studio/scripts/test-targets.txt). |
+
+## Documentation and contributions
+
+- [Automated CLI reference](cli/docs/AUTOMATED-CLI.md) — use `bash start.sh` wherever older examples mention `install.sh`.
+- [Migration notes](cli/docs/MIGRATION.md) and [DEX pool design](studio/docs/DEX-POOLS.md)
+- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)
+
+When reporting a build issue, include the workspace, component, compiler version and a short, redacted error excerpt. Keep machine-specific state and wallet data out of issue reports.
+
+**Author** — Bernard Sibanda · Coxygen Global (Pty) Ltd  
+**Project** — Pheidippides, rapid Plutus Application Development (rPAD)
+
+The repository [LICENSE](LICENSE) contains the MIT license. Both [CLI](cli/coxy-plutus-nix.cabal) and [Studio](studio/coxy-plutus-nix.cabal) Cabal manifests declare Apache-2.0. 

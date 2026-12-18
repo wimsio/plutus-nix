@@ -1,0 +1,1 @@
+type LogOutput = [Text]

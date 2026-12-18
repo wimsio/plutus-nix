@@ -1,0 +1,154 @@
+{
+  "main": {
+    "id": "b768387c8ff91114",
+    "type": "split",
+    "children": [
+      {
+        "id": "2315a4dd4cba5bda",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "97fe0911d2135e0d",
+            "type": "leaf",
+            "state": {
+              "type": "graph",
+              "state": {}
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "837b7ca9ce30ea0b",
+    "type": "split",
+    "children": [
+      {
+        "id": "862a30aa6617ac17",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "a443ee822a8e8092",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical"
+              }
+            }
+          },
+          {
+            "id": "ef53421912e92b73",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              }
+            }
+          },
+          {
+            "id": "9464e7e9f0f364e7",
+            "type": "leaf",
+            "state": {
+              "type": "starred",
+              "state": {}
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 200
+  },
+  "right": {
+    "id": "aff6ae44c8f83350",
+    "type": "split",
+    "children": [
+      {
+        "id": "94f8b6604c1c6238",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "945ff8c119669e62",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              }
+            }
+          },
+          {
+            "id": "cf13ec21418af476",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              }
+            }
+          },
+          {
+            "id": "dbbe2addab010b73",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true
+              }
+            }
+          },
+          {
+            "id": "7f6046d2bbb59126",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {}
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false
+    }
+  },
+  "active": "97fe0911d2135e0d",
+  "lastOpenFiles": [
+    "txSignedBy.md",
+    "2. functions.md",
+    "findDatumHash.md",
+    "Contexts.md",
+    "modules.md",
+    "Haskell.md",
+    "Data Modules.md",
+    "BuiltinByteString.md",
+    "Plutus.V1.Ledger.Api.md",
+    "1. data.md"
+  ]
+}
