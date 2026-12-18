@@ -1,0 +1,9 @@
+{
+  "id": "f086d85150274d96a3e0c032ea4a2128",
+  "op": "node-setup-all",
+  "target": "",
+  "started": 1797582515.259306,
+  "status": "interrupted",
+  "network": "preprod",
+  "message": "Studio restarted; check chain before retrying any submission"
+}

@@ -6,7 +6,6 @@
 
 module Main where
 
-import           Vesting (saveVal)  -- Only the necessary import
 import           Utilities (Network)
 import           Mint (mintTokens)
 import           ParameterizedVesting (VestingParams(..), saveValParam, fromHexPKH)
@@ -20,7 +19,6 @@ import Plutus.V2.Ledger.Api (POSIXTime(..))
 
 main :: IO ()
 main = do
-  saveVal      -- Call the function that saves the validator
   mintTokens   -- Call the function that mints tokens
 
   let vp = VestingParams

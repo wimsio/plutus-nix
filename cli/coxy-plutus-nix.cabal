@@ -1,0 +1,323 @@
+cabal-version: 3.0
+name: coxy-plutus-nix
+version: 0.2.0.0
+synopsis: Coxy multi-contract Plinth 1.72 migration lab
+build-type: Simple
+license: Apache-2.0
+
+common host
+  default-language: Haskell2010
+  build-depends: base >=4.18 && <4.19
+  ghc-options: -Wall
+  default-extensions:
+    DataKinds
+    ImportQualifiedPost
+    NamedFieldPuns
+    NumericUnderscores
+    LambdaCase
+    DeriveAnyClass
+    DeriveGeneric
+    DerivingStrategies
+    FlexibleContexts
+    FlexibleInstances
+    GeneralizedNewtypeDeriving
+    MultiParamTypeClasses
+    OverloadedStrings
+    ScopedTypeVariables
+    StandaloneDeriving
+    TemplateHaskell
+    TypeApplications
+    TypeFamilies
+    UndecidableInstances
+    ViewPatterns
+
+common plutus-deps
+  build-depends:
+    plutus-core ==1.72.0.0,
+    plutus-ledger-api ==1.72.0.0,
+    plutus-tx ==1.72.0.0,
+    plutus-tx-plugin ==1.72.0.0
+
+common onchain
+  import: host, plutus-deps
+  -- Upstream Plinth compiler flags; UPLC 1.0.0 deliberately targets V2.
+  -- No deferred compiler errors.
+  ghc-options:
+    -fobject-code -fno-full-laziness -fno-ignore-interface-pragmas
+    -fno-omit-interface-pragmas -fno-spec-constr -fno-specialise
+    -fno-strictness -fno-unbox-small-strict-fields -fno-unbox-strict-fields
+    -fplugin Plinth.Plugin
+    -fplugin-opt Plinth.Plugin:target-version=1.0.0
+
+
+-- Shared off-chain/inlineable utilities (no cardano-api, no plutus-apps).
+library
+  import: onchain
+  hs-source-dirs: src/common
+  exposed-modules: Utilities, Coxy.OnChain, Coxy.Script, Coxy.Lab
+  build-depends: aeson, bytestring, base16-bytestring, text, directory, filepath, bech32 >=1.1 && <2, time
+
+library split-common
+  import: onchain
+  hs-source-dirs: src/targets/split-common
+  exposed-modules: EscrowSplitTypes, EscrowSplitCommon
+
+library teaching
+  import: host
+  hs-source-dirs: src/teaching
+  exposed-modules: CGTime, CGPlutusUtilsv1, TemplateHaskellDemo, Demo
+  build-depends: plutus-ledger-api, plutus-tx, bech32 >=1.1 && <2, time, bytestring, base16-bytestring, text, template-haskell
+
+executable plutus-smoke
+  import: onchain
+  hs-source-dirs: smoke
+  main-is: Main.hs
+  build-depends: bytestring
+
+library escrow
+  import: onchain
+  hs-source-dirs: src/targets/escrow
+  exposed-modules: Escrow
+  build-depends: coxy-plutus-nix, bytestring, base16-bytestring
+
+executable compile-escrow
+  import: host
+  hs-source-dirs: app/escrow
+  main-is: Main.hs
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:escrow, plutus-ledger-api, bytestring
+
+library escrow-v2
+  import: onchain
+  hs-source-dirs: src/targets/escrow-v2
+  exposed-modules: EscrowV2
+  build-depends: coxy-plutus-nix, bytestring, base16-bytestring
+
+executable compile-escrow-v2
+  import: host
+  hs-source-dirs: app/escrow-v2
+  main-is: Main.hs
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:escrow-v2, plutus-ledger-api, bytestring
+
+library escrow-v3
+  import: onchain
+  hs-source-dirs: src/targets/escrow-v3
+  exposed-modules: EscrowV3
+  build-depends: coxy-plutus-nix, bytestring, base16-bytestring
+
+executable compile-escrow-v3
+  import: host
+  hs-source-dirs: app/escrow-v3
+  main-is: Main.hs
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:escrow-v3, plutus-ledger-api, bytestring
+
+library project-escrow
+  import: onchain
+  hs-source-dirs: src/targets/project-escrow
+  exposed-modules: ProjectEscrowValidator
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:split-common, bytestring, base16-bytestring
+
+executable compile-project-escrow
+  import: host
+  hs-source-dirs: app/project-escrow
+  main-is: Main.hs
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:project-escrow, plutus-ledger-api, bytestring
+
+library milestone
+  import: onchain
+  hs-source-dirs: src/targets/milestone
+  exposed-modules: MilestoneValidator
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:split-common, bytestring, base16-bytestring
+
+executable compile-milestone
+  import: host
+  hs-source-dirs: app/milestone
+  main-is: Main.hs
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:milestone, plutus-ledger-api, bytestring
+
+library dispute
+  import: onchain
+  hs-source-dirs: src/targets/dispute
+  exposed-modules: DisputeValidator
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:split-common, bytestring, base16-bytestring
+
+executable compile-dispute
+  import: host
+  hs-source-dirs: app/dispute
+  main-is: Main.hs
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:dispute, plutus-ledger-api, bytestring
+
+library vesting
+  import: onchain
+  hs-source-dirs: src/targets/vesting
+  exposed-modules: Vesting
+  build-depends: coxy-plutus-nix, bytestring, base16-bytestring
+
+executable compile-vesting
+  import: host
+  hs-source-dirs: app/vesting
+  main-is: Main.hs
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:vesting, plutus-ledger-api, bytestring
+
+library parameterized-vesting
+  import: onchain
+  hs-source-dirs: src/targets/parameterized-vesting
+  exposed-modules: ParameterizedVesting
+  build-depends: coxy-plutus-nix, bytestring, base16-bytestring
+
+executable compile-parameterized-vesting
+  import: host
+  hs-source-dirs: app/parameterized-vesting
+  main-is: Main.hs
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:parameterized-vesting, plutus-ledger-api, bytestring
+
+library voting
+  import: onchain
+  hs-source-dirs: src/targets/voting
+  exposed-modules: Voting
+  build-depends: coxy-plutus-nix, bytestring, base16-bytestring
+
+executable compile-voting
+  import: host
+  hs-source-dirs: app/voting
+  main-is: Main.hs
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:voting, plutus-ledger-api, bytestring
+
+library auction
+  import: onchain
+  hs-source-dirs: src/targets/auction
+  exposed-modules: AuctionContract
+  build-depends: coxy-plutus-nix, bytestring, base16-bytestring
+
+executable compile-auction
+  import: host
+  hs-source-dirs: app/auction
+  main-is: Main.hs
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:auction, plutus-ledger-api, bytestring
+
+library amm
+  import: onchain
+  hs-source-dirs: src/targets/amm
+  exposed-modules: AMM
+  build-depends: coxy-plutus-nix, bytestring, base16-bytestring
+
+executable compile-amm
+  import: host
+  hs-source-dirs: app/amm
+  main-is: Main.hs
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:amm, plutus-ledger-api, bytestring
+
+library template
+  import: onchain
+  hs-source-dirs: src/targets/template
+  exposed-modules: Template
+  build-depends: coxy-plutus-nix, bytestring, base16-bytestring
+
+executable compile-template
+  import: host
+  hs-source-dirs: app/template
+  main-is: Main.hs
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:template, plutus-ledger-api, bytestring
+
+library universal
+  import: onchain
+  hs-source-dirs: src/targets/universal
+  exposed-modules: Universal
+  build-depends: coxy-plutus-nix, bytestring, base16-bytestring
+
+executable compile-universal
+  import: host
+  hs-source-dirs: app/universal
+  main-is: Main.hs
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:universal, plutus-ledger-api, bytestring
+
+library lock-unlock
+  import: onchain
+  hs-source-dirs: src/targets/lock-unlock
+  exposed-modules: UniversalTestLockUnlock
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:universal, bytestring, base16-bytestring
+
+executable compile-lock-unlock
+  import: host
+  hs-source-dirs: app/lock-unlock
+  main-is: Main.hs
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:lock-unlock, plutus-ledger-api, bytestring
+
+library datred
+  import: onchain
+  hs-source-dirs: src/targets/datred
+  exposed-modules: DatRed
+  build-depends: coxy-plutus-nix, bytestring, base16-bytestring
+
+executable compile-datred
+  import: host
+  hs-source-dirs: app/datred
+  main-is: Main.hs
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:datred, plutus-ledger-api, bytestring
+
+library starter
+  import: onchain
+  hs-source-dirs: src/targets/starter
+  exposed-modules: ValidatorLogic, StarterUtilities
+  build-depends: coxy-plutus-nix, bytestring, base16-bytestring
+
+executable compile-starter
+  import: host
+  hs-source-dirs: app/starter
+  main-is: Main.hs
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:starter, plutus-ledger-api, bytestring
+
+test-suite escrow-tests
+  import: host
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: EscrowMain.hs
+  other-modules: EscrowSpec, EscrowPropSpec, EscrowTestSupport
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:escrow, plutus-ledger-api, plutus-tx, bytestring, base16-bytestring, template-haskell, tasty, tasty-hunit, tasty-quickcheck, QuickCheck
+
+test-suite escrow-v2-tests
+  import: host
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: EscrowV2Main.hs
+  other-modules: EscrowV2Spec, EscrowV2PropSpec, EscrowV2TestSupport
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:escrow-v2, plutus-ledger-api, plutus-tx, bytestring, base16-bytestring, template-haskell, tasty, tasty-hunit, tasty-quickcheck, QuickCheck
+
+test-suite escrow-v3-tests
+  import: host
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: EscrowV3Main.hs
+  other-modules: EscrowV3Spec, EscrowV3PropSpec, EscrowV3TestSupport
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:escrow-v3, plutus-ledger-api, plutus-tx, bytestring, base16-bytestring, template-haskell, tasty, tasty-hunit, tasty-quickcheck, QuickCheck
+
+test-suite vesting-tests
+  import: host
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: VestingMain.hs
+  other-modules: VestingSpec
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:vesting, plutus-ledger-api, plutus-tx, bytestring, base16-bytestring, template-haskell, tasty, tasty-hunit, tasty-quickcheck, QuickCheck
+
+test-suite parameterized-vesting-tests
+  import: host
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: ParameterizedVestingMain.hs
+  other-modules: ParameterizedVestingSpec
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:parameterized-vesting, plutus-ledger-api, plutus-tx, bytestring, base16-bytestring, template-haskell, tasty, tasty-hunit, tasty-quickcheck, QuickCheck
+
+test-suite teaching-tests
+  import: host
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: TeachingMain.hs
+  other-modules: CGTimeSpec, CGPlutusUtilsSpec, TemplateHaskellDemoSpec
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:teaching, plutus-ledger-api, plutus-tx, bytestring, base16-bytestring, template-haskell, tasty, tasty-hunit, tasty-quickcheck, QuickCheck
+
+test-suite escrow-uplc-tests
+  import: host
+  type: exitcode-stdio-1.0
+  hs-source-dirs: test
+  main-is: UplcMain.hs
+  other-modules: EscrowTestSupport
+  build-depends: coxy-plutus-nix, coxy-plutus-nix:escrow, plutus-ledger-api, plutus-tx, bytestring, base16-bytestring, template-haskell, tasty, tasty-hunit, tasty-quickcheck, QuickCheck, plutus-ledger-api:plutus-ledger-api-testlib, mtl, text

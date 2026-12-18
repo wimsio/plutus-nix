@@ -1,0 +1,59 @@
+original	destination	status	original_sha256
+Demo.hs	src/teaching/Demo.hs	ported	b07f2c16ad678cc7eeb989a78c98d0f9256a7a381d75a28c5f9a104e23f4c83c
+code/Utilities/src/Utilities/Conversions.hs	src/common/Utilities.hs; src/common/Coxy/OnChain.hs; src/common/Coxy/Script.hs	replaced legacy off-chain API	7196fe8a75d9c7912f2f9e06be45f5ff5acb5fd372566438f0af4aec2902c5af
+code/Utilities/src/Utilities/PlutusTx.hs	src/common/Utilities.hs; src/common/Coxy/OnChain.hs; src/common/Coxy/Script.hs	replaced legacy off-chain API	d776333b9d4a66e6be16e3a703c1debaa1a24cb98e35acc465967159a46a5485
+code/Utilities/src/Utilities/Serialise.hs	src/common/Utilities.hs; src/common/Coxy/OnChain.hs; src/common/Coxy/Script.hs	replaced legacy off-chain API	418e6a6f03f66ec6fd6dc3cc071d7765f6e0ede3e97a46b2e25e232a059ae4c1
+code/Utilities/src/Utilities.hs	src/common/Utilities.hs; src/common/Coxy/OnChain.hs; src/common/Coxy/Script.hs	replaced legacy off-chain API	8b8f3ce5d30881df6b649683b54376139ff9d6a8621f52358e4c0087adc5b690
+code/wspace/lecture/AMM.hs	src/targets/amm/AMM.hs	ported	c12369521c0f15180d600d51ab79222b67fc9a1c24626337218ab465414a974c
+code/wspace/lecture/AuctionContract.hs	src/targets/auction/AuctionContract.hs	ported	eea8424369c8181aff1c4e26da7459eb77160a2822ca7e660ff6efe6a6b1b61f
+code/wspace/lecture/CGPlutusUtilsv1.hs	src/teaching/CGPlutusUtilsv1.hs	ported	72ecb3416534e072cbfd478e79da9c3bd3007d9ced6c5871215ed9299795d4a5
+code/wspace/lecture/CGTime.hs	src/teaching/CGTime.hs	ported	258f01c0461299b73da32e238b572dd87b34eec1f7c2ffdf17d1f3a35608b067
+code/wspace/lecture/DisputeValidator.hs	src/targets/dispute/DisputeValidator.hs	ported	b7e78794d9e1d9fbae5d89c1523feaf1b52f38199aa3aebb183d522d34d82a3e
+code/wspace/lecture/Escrow.hs	src/targets/escrow/Escrow.hs	ported	de58aff9e8679870e8417322045d81488de00d1c4ed4a5638fee5fb8b850bec9
+code/wspace/lecture/EscrowSplitCommon.hs	src/targets/split-common/EscrowSplitCommon.hs	ported	dfc8c03396995a2df14862eccc6df6ee77c919388da9261c6da6840c533463c8
+code/wspace/lecture/EscrowSplitTypes.hs	src/targets/split-common/EscrowSplitTypes.hs	ported	b85a19e26bc7982d7b5fce5820b8d6c85ba5c2169ed8dc9274ae2418ed95dc74
+code/wspace/lecture/EscrowV2.hs	src/targets/escrow-v2/EscrowV2.hs	ported	1ddb082e9bd147f83cc75c4a49ea29fdb6f664a0a003afa4a8dd7cdb21a1256a
+code/wspace/lecture/EscrowV3.hs	src/targets/escrow-v3/EscrowV3.hs	ported	2ebc9efdc28a87850b3d2ed8bec4882aa0d72b8152ab10a2af0dee894adc35df
+code/wspace/lecture/MilestoneValidator.hs	src/targets/milestone/MilestoneValidator.hs	ported	a55ac24ef87d2aeb8d4094fa593235292fa72ebf378cfcd51e10569385225957
+code/wspace/lecture/ParameterizedVesting.hs	src/targets/parameterized-vesting/ParameterizedVesting.hs	ported	cfd37b80bfc0708c3e0b5d3c87359a1c2361bd3064b98e33a05c3bc749e43686
+code/wspace/lecture/ProjectEscrowValidator.hs	src/targets/project-escrow/ProjectEscrowValidator.hs	ported	8f1974e0f399344457960899b63513f306502d2ab6796fd1c24aed3e15b29a9d
+code/wspace/lecture/TemplateHaskellDemo.hs	src/teaching/TemplateHaskellDemo.hs	ported	17f201f29fcc257be7c8e7a983d4974c23022d3b2d565ec52dee56b318090973
+code/wspace/lecture/Vesting.hs	src/targets/vesting/Vesting.hs	ported	7cc56eedcee02daf69cdf41fa85a8e895f5fd1a2a6dc29b6d1c72e2c4efa677b
+code/wspace/lecture/Voting.hs	src/targets/voting/Voting.hs	ported	3e934730861385dd31af41d140fe231e7342613321d4775abc0ac8a440839906
+code/wspace/lecture/boilerPlate/Template.hs	src/targets/template/Template.hs	ported	9dc3088622b511734343fac10af1bcf14d298f98856d892aaeaa4e0b5dbe74b4
+code/wspace/lecture/boilerPlate/Universal.hs	src/targets/universal/Universal.hs	ported	14f3909dd8924a42c4459a06cf94fdb0e4d0f199f1d264ca178c45a99cde9f33
+code/wspace/lecture/boilerPlate/UniversalTestLockUnlock.hs	src/targets/lock-unlock/UniversalTestLockUnlock.hs	ported	06d49ab2f9f83e6b2a4debb0f3cd95dbefa5b09e64300e389def2bb5da02af4d
+code/wspace/tests/CGPlutusUtilsSpec.hs	test/CGPlutusUtilsSpec.hs	ported	41aa062ebbd8350633a60cdf1870f646f40bd64d89f0f7d7f78514bc94c6972a
+code/wspace/tests/CGTimeSpec.hs	test/CGTimeSpec.hs	ported	e21f858da29e05069ee6a2ba9b845578fe3b3eaf0d6525f4bdcd7e99c0748b71
+code/wspace/tests/EscrowPropSpec.hs	test/EscrowPropSpec.hs	ported	721f0b097fc1c2831541cc3dc5dd4c622d85e4b89fc080344f186cfc24993019
+code/wspace/tests/EscrowSpec.hs	test/EscrowSpec.hs	ported	32c6e8b7209d2cf74265c0fc1a8410335fc3ee0e3886aceda872b93589232bd2
+code/wspace/tests/EscrowTestSupport.hs	test/EscrowTestSupport.hs	ported	e251c42ace666d7c997344936ff5301c62635ba1b6e4bf83afebe84cf220de98
+code/wspace/tests/EscrowV2PropSpec.hs	test/EscrowV2PropSpec.hs	ported	ced98b3d12056c27267416aaf139c7a8264e8e5db6db0909d6c9d393d11d0444
+code/wspace/tests/EscrowV2Spec.hs	test/EscrowV2Spec.hs	ported	b3388f2dbe76f29cef9746a0af0435fa80f36a819d1717690dac09a99e5ebe4e
+code/wspace/tests/EscrowV2TestSupport.hs	test/EscrowV2TestSupport.hs	ported	47d5ceb71096ec9a2c841ccc23fd7e9c4cbd9cb6b11705c1ccd804a2c5a00d0b
+code/wspace/tests/EscrowV3PropSpec.hs	test/EscrowV3PropSpec.hs	ported	fa0d7e9b974dcca75b4fdb4c527ee7a5f9caea8fa55aa884a296c86710534c6f
+code/wspace/tests/EscrowV3Spec.hs	test/EscrowV3Spec.hs	ported	70e1108b4ec26bba26df0f10d3ec083f52da97c58382230e865f8127b5d7c6e2
+code/wspace/tests/EscrowV3TestSupport.hs	test/EscrowV3TestSupport.hs	ported	69d5dcd692d2b9f653020b1b419a59edf79ae8f662237a775f351ac8c0fef941
+code/wspace/tests/Main.hs	app/ and test/ per-target runners	replaced entry point	616aab88151724b2e0194ea03b87f9e0a391fa88b895ff5aafaefb2acdeb61d2
+code/wspace/tests/ParameterizedVestingSpec.hs	test/ParameterizedVestingSpec.hs	ported	bdb8eb46933591e538edfbdc3a737c8792095cd6e689fe5186f570dc2071535e
+code/wspace/tests/Spec.hs	app/ and test/ per-target runners	replaced entry point	ee76ae57a15234d1929cf98672b967a1f0d60ec161580b09012a35efc8bf4891
+code/wspace/tests/TemplateHaskellDemoSpec.hs	test/TemplateHaskellDemoSpec.hs	ported	c07e8ac9cfaae5a63afb3c8fc4e0009617b41aeb7264d5dedae6c361afe98529
+code/wspace/tests/VestingSpec.hs	test/VestingSpec.hs	ported	3b46bed3f4ada93bb74d62e9e7ffd348df326412ec7cf2e1350e1ad93b2fe09e
+coxy-plutus-builder-lucid-starter-v7/Lucid-Starter-Education__Certificates___Tuition_Escrow/onchain/DatRed.hs	src/targets/datred/DatRed.hs	canonical identical copy	1ba25ebc8e2a6e453637fb3642166821bbbf5a455a0f3f175d47bfb3dc96ec5d
+coxy-plutus-builder-with-lucid-wiring-v10/Lucid Starter - Coxy _ Marketplace/onchain/DatRed.hs	src/targets/datred/DatRed.hs	canonical identical copy	1ba25ebc8e2a6e453637fb3642166821bbbf5a455a0f3f175d47bfb3dc96ec5d
+coxy-plutus-builder-with-lucid-wiring-v11/Lucid Starter - Coxy _ Marketplace/onchain/DatRed.hs	src/targets/datred/DatRed.hs	canonical identical copy	1ba25ebc8e2a6e453637fb3642166821bbbf5a455a0f3f175d47bfb3dc96ec5d
+coxy-plutus-builder-with-lucid-wiring-v12/Lucid Starter - Coxy _ Marketplace/onchain/DatRed.hs	src/targets/datred/DatRed.hs	canonical identical copy	1ba25ebc8e2a6e453637fb3642166821bbbf5a455a0f3f175d47bfb3dc96ec5d
+coxy-plutus-builder-with-lucid-wiring-v12-patched2/Lucid Starter - Coxy _ Marketplace/onchain/DatRed.hs	src/targets/datred/DatRed.hs	canonical identical copy	1ba25ebc8e2a6e453637fb3642166821bbbf5a455a0f3f175d47bfb3dc96ec5d
+coxy-plutus-builder-with-lucid-wiring-v12-patched3/Lucid Starter - Coxy _ Marketplace/onchain/DatRed.hs	src/targets/datred/DatRed.hs	canonical identical copy	1ba25ebc8e2a6e453637fb3642166821bbbf5a455a0f3f175d47bfb3dc96ec5d
+coxy-plutus-builder-with-lucid-wiring-v13/Lucid Starter - Coxy _ Marketplace/onchain/DatRed.hs	src/targets/datred/DatRed.hs	canonical identical copy	1ba25ebc8e2a6e453637fb3642166821bbbf5a455a0f3f175d47bfb3dc96ec5d
+coxy-plutus-builder-with-lucid-wiring-v14/Lucid Starter - Coxy _ Marketplace/Lucid-Starter-CDP_Lending_Vault/onchain/DatRed.hs	src/targets/datred/DatRed.hs	canonical identical copy	1ba25ebc8e2a6e453637fb3642166821bbbf5a455a0f3f175d47bfb3dc96ec5d
+coxy-plutus-builder-with-lucid-wiring-v8/Lucid Starter - Coxy _ Marketplace/onchain/DatRed.hs	src/targets/datred/DatRed.hs	canonical identical copy	1ba25ebc8e2a6e453637fb3642166821bbbf5a455a0f3f175d47bfb3dc96ec5d
+coxy-plutus-builder-with-lucid-wiring-v8/lucid_template/onchain/DatRed.hs	src/targets/datred/DatRed.hs	canonical identical copy	1ba25ebc8e2a6e453637fb3642166821bbbf5a455a0f3f175d47bfb3dc96ec5d
+coxy-plutus-builder-with-lucid-wiring-v9/Lucid Starter - Batch-auction _ Order-book DEX/onchain/DatRed.hs	src/targets/datred/DatRed.hs	canonical identical copy	1ba25ebc8e2a6e453637fb3642166821bbbf5a455a0f3f175d47bfb3dc96ec5d
+lucid-offchain-starter/onchain/DatRed.hs	src/targets/datred/DatRed.hs	canonical identical copy	1ba25ebc8e2a6e453637fb3642166821bbbf5a455a0f3f175d47bfb3dc96ec5d
+plutus-starter-kit/src/Utilities.hs	src/targets/starter/StarterUtilities.hs; src/common/Utilities.hs	replaced legacy off-chain API	d7865f46cd59d21c68b1a9783768ec42011d736fbefd62fc8dff6cb188294da7
+plutus-starter-kit/src/ValidatorLogic.hs	src/targets/starter/ValidatorLogic.hs	compile-only skeleton	653737c2d484a4e6814df5fe768606bfb919bd27d87267857884d2f298bea46e
+plutus-starter-kit/src/app/Main.hs	app/ and test/ per-target runners	replaced entry point	6e3cf28d75d4d7be2eb1165b9e94781df8abd9c71a825a9f02753b099f5dba63
+plutus-starter-kit/src/tests/Main.hs	legacy-skeleton-tests/	skeleton runner not registered as acceptance tests	c43ec4cad829d29db73ce4a17d33c62f1327760d3ce5347415569c6e7933d96e
+plutus-starter-kit/src/tests/ValidatorLogicFormalSpec.hs	legacy-skeleton-tests/ValidatorLogicFormalSpec.hs	preserved skeleton; not acceptance tests	0f39cf37ee325edb7f1be84473d49dd1ac92871f1c338b1c90411bc009ac57aa
+plutus-starter-kit/src/tests/ValidatorLogicSpec.hs	legacy-skeleton-tests/ValidatorLogicSpec.hs	preserved skeleton; not acceptance tests	4b58db747db09d9b4b2a25c2bf59c9aee889756359cb452b5e21f07fd0450dbb

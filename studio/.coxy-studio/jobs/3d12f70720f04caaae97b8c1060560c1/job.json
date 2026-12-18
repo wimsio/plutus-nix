@@ -1,0 +1,27 @@
+{
+  "id": "3d12f70720f04caaae97b8c1060560c1",
+  "op": "compile",
+  "target": "voting",
+  "started": 1797268894.0420926,
+  "status": "pass",
+  "network": "preprod",
+  "result": {
+    "artifacts": [
+      {
+        "ref": "3d12f70720f04caaae97b8c1060560c1/voting-example.plutus",
+        "name": "voting-example.plutus",
+        "target": "voting",
+        "type": "PlutusScriptV2",
+        "bytes": 3105,
+        "sha": "f6dbc9007e22d0c51c3deb81b5f76930d276c3d3b36dca85073098276394ba2b",
+        "scriptHash": "65f7d44729689ebc0e076db8509cb38d71b47a1f897a2e0229495122",
+        "role": "validator",
+        "sample": true,
+        "stamp": "f38ee9cde184709a58941f28ac8fc7a68f95327eeb69fbc8742c06f27cf68ee1"
+      }
+    ],
+    "dataFiles": [],
+    "decodeOnly": false
+  },
+  "finished": 1797268901.7241902
+}

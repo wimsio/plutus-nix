@@ -1,0 +1,27 @@
+{
+  "id": "56052fd8e8234afe858e867a4e646187",
+  "op": "compile",
+  "target": "milestone",
+  "started": 1797268863.457275,
+  "status": "pass",
+  "network": "preprod",
+  "result": {
+    "artifacts": [
+      {
+        "ref": "56052fd8e8234afe858e867a4e646187/milestone-validator.plutus",
+        "name": "milestone-validator.plutus",
+        "target": "milestone",
+        "type": "PlutusScriptV2",
+        "bytes": 6501,
+        "sha": "514faabea8b40dad9e4410dded37200d7f6bc1305aba02406da5bd0b3cecb0bf",
+        "scriptHash": "d5df07bae83eb33e1eed6d460b20d77c480c3ad6b2492ffbdc02aaa1",
+        "role": "validator",
+        "sample": false,
+        "stamp": "f38ee9cde184709a58941f28ac8fc7a68f95327eeb69fbc8742c06f27cf68ee1"
+      }
+    ],
+    "dataFiles": [],
+    "decodeOnly": false
+  },
+  "finished": 1797268870.5701208
+}

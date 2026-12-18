@@ -1,0 +1,12 @@
+{
+  "id": "2c10717c567f4641bba0999f79a64a85",
+  "op": "doctor",
+  "target": "all",
+  "started": 1797260615.7959251,
+  "status": "pass",
+  "network": "preprod",
+  "result": {
+    "message": "Compiler check passed. Cardano node connectivity is checked separately."
+  },
+  "finished": 1797260621.508053
+}

@@ -1,0 +1,3 @@
+monaco-editor 0.58.0
+esbuild 0.28.2
+Built locally. No CDN at runtime.

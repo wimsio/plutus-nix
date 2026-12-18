@@ -1,0 +1,10 @@
+PASS: complete mocked workflow, 16 exports, 7 suites, immutable lock, isolated snapshot
+PASS: skip-update reuses indices
+PASS: setup/bootstrap reuse existing mocked Nix without reinstalling
+PASS: aggregate/target/test failure continues later targets, reports nonzero
+PASS: update failure stops pipeline
+PASS: export failure continues; smoke failure stops exporters
+PASS: wrong GHC blocks update/build
+PASS: Nix evaluation failure reported
+PASS: status, diagnostics, Cabal passthrough, invalid options, local override and concurrency guards
+ALL CLI MOCK TESTS PASSED (not real Plutus compilation)

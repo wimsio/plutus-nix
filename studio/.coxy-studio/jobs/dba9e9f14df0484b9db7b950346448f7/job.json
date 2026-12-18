@@ -1,0 +1,27 @@
+{
+  "id": "dba9e9f14df0484b9db7b950346448f7",
+  "op": "compile",
+  "target": "parameterized-vesting",
+  "started": 1797268886.7502828,
+  "status": "pass",
+  "network": "preprod",
+  "result": {
+    "artifacts": [
+      {
+        "ref": "dba9e9f14df0484b9db7b950346448f7/parameterized-vesting-example.plutus",
+        "name": "parameterized-vesting-example.plutus",
+        "target": "parameterized-vesting",
+        "type": "PlutusScriptV2",
+        "bytes": 2412,
+        "sha": "4ce0bc6207edd959133ec25afec1767cf2cd8c710e25ca3d5ad057dfc4144eef",
+        "scriptHash": "6e9f15b7bbf84d536cc18d208cbf82fccb95d0ef2dcc5437d33047bc",
+        "role": "validator",
+        "sample": true,
+        "stamp": "f38ee9cde184709a58941f28ac8fc7a68f95327eeb69fbc8742c06f27cf68ee1"
+      }
+    ],
+    "dataFiles": [],
+    "decodeOnly": false
+  },
+  "finished": 1797268893.9275546
+}

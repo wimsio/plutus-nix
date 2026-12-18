@@ -1,0 +1,30 @@
+{
+  "job": "f086d85150274d96a3e0c032ea4a2128",
+  "steps": {
+    "node": {
+      "status": "pass",
+      "at": 1797582515.653783
+    },
+    "wallet": {
+      "status": "pass",
+      "at": 1797582516.2346537
+    },
+    "doctor": {
+      "status": "pass",
+      "at": 1797582521.916488
+    },
+    "build": {
+      "status": "pass",
+      "at": 1797582817.5934381
+    },
+    "test": {
+      "status": "pass",
+      "at": 1797582834.627824
+    },
+    "ready": {
+      "status": "running",
+      "at": 1797582834.6280744
+    }
+  },
+  "started": 1797582515.3553536
+}

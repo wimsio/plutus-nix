@@ -1,0 +1,10 @@
+{
+  "id": "9e700e49e402437abc19265925c1727c",
+  "op": "utxos",
+  "target": "",
+  "started": 1797230684.4419935,
+  "status": "fail",
+  "network": "preprod",
+  "message": "Use a public addr_test1... address (testnet only)",
+  "finished": 1797230684.5072236
+}

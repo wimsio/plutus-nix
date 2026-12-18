@@ -1,0 +1,11 @@
+{
+  "name": "coxy-helios-runtime",
+  "version": "0.4.4",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@helios-lang/tx-utils": "0.6.42",
+    "@helios-lang/ledger": "0.7.24",
+    "@helios-lang/uplc": "0.7.20"
+  }
+}

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Haskell Plutus Smart Contract Playground</title>
+<style>
+  * { box-sizing: border-box; font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { margin: 0; background: #f5f7fb; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  header { display: flex; justify-content: space-between; align-items: center; background: #f0f8ff; color: #002b45;
+    padding: 10px 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+  .logo { font-size: 18px; font-weight: 600; letter-spacing: 0.5px; }
+  #toggleBtn { background: #00bcd4; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; cursor: pointer;
+    font-size: 14px; transition: all .3s ease; }
+  #toggleBtn:hover { background: #0097a7; }
+  .container { display: flex; flex: 1; height: calc(100vh - 100px); }
+  .sidebar { width: 200px; background: #fff; border-right: 1px solid #ddd; display: flex; flex-direction: column;
+    transition: width .3s ease; box-shadow: 2px 0 4px rgba(0,0,0,0.05); height: 100%; }
+  .sidebar.collapsed { width: 0; }
+  .menu-btn { background: none; border: none; text-align: left; padding: 14px 20px; font-size: 15px; color: #333;
+    cursor: pointer; transition: background .3s, color .3s; border-left: 3px solid transparent; }
+  .menu-btn:hover { background: #f0f8ff; border-left: 3px solid #00bcd4; color: #005f73; }
+  .content { flex: 1; display: flex; flex-direction: column; height: 100%; background: #fafbfc; padding: 6px; }
+  .editor { flex: 1; padding: 15px; display: none; flex-direction: column; background: #fff; border-radius: 8px;
+    box-shadow: 0 0 6px rgba(0,0,0,0.05); position: relative; }
+  .editor.active { display: flex; }
+  h3 { margin-top: 0; font-weight: 500; color: #002b45; padding-bottom: 5px; }
+  textarea { flex: 1; width: 100%; resize: none; border: 1px solid #ccc; padding: 10px; font-family: monospace;
+    font-size: 14px; border-radius: 6px; background: #fdfdfd; color: #222; }
+  textarea:focus { border-color: #00bcd4; outline: none; box-shadow: 0 0 4px rgba(0,188,212,0.3); }
+  .toolbar { position: absolute; top: 12px; right: 12px; background: #f0f8ff; border-radius: 8px; display: flex; gap: 10px;
+    padding: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.25); z-index: 10; }
+  .tool-btn { background: transparent; border: none; color: #002b45; font-size: 16px; cursor: pointer;
+    transition: transform .2s, color .2s; }
+  .tool-btn:hover { color: #00bcd4; transform: scale(1.1); }
+  .debug-console { height: 16.6%; background: #fff; color: #002b45; border-top: 2px solid #00bcd4; padding: 10px;
+    font-family: monospace; font-size: 13px; overflow-y: auto; white-space: pre-wrap; border-radius: 6px 6px 0 0;
+    box-shadow: inset 0 0 6px rgba(0,0,0,0.6); }
+  footer { background: #f0f8ff; color: #002b45; text-align: center; font-size: 14px; padding: 10px;
+    letter-spacing: 0.4px; box-shadow: 0 -2px 6px rgba(0,0,0,0.2); }
+  .toggle-area { margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+  label { font-size: 14px; color: #002b45; }
+  @media(max-width:768px){
+    .container{flex-direction:column;height:auto;}
+    .sidebar{flex-direction:row;width:100%;height:auto;border-bottom:1px solid #ddd;box-shadow:none;}
+    .menu-btn{flex:1;text-align:center;padding:10px;font-size:14px;}
+    .content{height:calc(100vh - 150px);}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">💎 Haskell Plutus Smart Contract Playground</div>
+  <button id="toggleBtn">☰ Menu</button>
+</header>
+
+<div class="container">
+  <div class="sidebar" id="sidebar">
+    <button class="menu-btn" onclick="showEditor('onchain')">&#9881; Onchain</button>
+    <button class="menu-btn" onclick="showEditor('offchain')">&#128187; Offchain</button>
+    <button class="menu-btn" onclick="showEditor('deploy')">&#128640; Deploy</button>
+    <button class="menu-btn" onclick="showEditor('test')">&#129514; Test</button>
+  </div>
+
+  <div class="content">
+    <!-- Onchain -->
+    <div class="editor active" id="onchain">
+      <div class="toolbar">
+        <button class="tool-btn" title="Generate Template" onclick="generateTemplate()">📄</button>
+        <button class="tool-btn" title="Copy Code" onclick="copyCode()">📋</button>
+        <button class="tool-btn" title="Save Code" onclick="saveCode()">💾</button>
+        <button class="tool-btn" title="Clear Logs" onclick="clearLogs()">🧹</button>
+      </div>
+      <h3>1. Onchain Code Editor</h3>
+      <div class="toggle-area">
+        <label><input type="checkbox" id="useParamToggle" /> Use Parameterized Validator</label>
+        <button onclick="generateTemplate()">Generate Template</button>
+      </div>
+      <textarea id="onchainCode" placeholder="Click 'Generate Template' to insert full Plutus module here..."></textarea>
+    </div>
+
+    <div class="editor" id="offchain">
+      <h3>2. Offchain Code Editor</h3>
+      <textarea id="offchainCode" placeholder="Build Helios transaction code here..."></textarea>
+    </div>
+
+    <div class="editor" id="deploy">
+      <h3>3. Deploy Frontend UI</h3>
+      <textarea id="deployCode" placeholder="Deployment scripts or CLI commands..."></textarea>
+    </div>
+
+    <div class="editor" id="test">
+      <h3>4. Test Panel</h3>
+      <textarea id="testCode" placeholder="Run simulation or test logs..."></textarea>
+    </div>
+
+    <div class="debug-console" id="debugConsole">[INFO] Debug console initialized.</div>
+  </div>
+</div>
+
+<footer>© 2025 Coxygen Global Pty Ltd — MIT License — All Rights Reserved</footer>
+
+<script>
+  function showEditor(id){
+    document.querySelectorAll('.editor').forEach(e=>e.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    logDebug(`Switched to ${id} editor`);
+  }
+  const sidebar=document.getElementById('sidebar');
+  document.getElementById('toggleBtn').addEventListener('click',()=>{
+    sidebar.classList.toggle('collapsed');logDebug('Sidebar toggled');
+  });
+  const debugConsole=document.getElementById('debugConsole');
+  function logDebug(msg){const now=new Date().toLocaleTimeString();
+    debugConsole.textContent+=`\n[${now}] ${msg}`;debugConsole.scrollTop=debugConsole.scrollHeight;}
+  function clearLogs(){debugConsole.textContent="[INFO] Logs cleared.";}
+  function saveCode(){logDebug("Code saved (simulated).");}
+
+  async function copyCode() {
+    const code=document.getElementById('onchainCode').value;
+    if (!code.trim()) {
+      logDebug("No code to copy!");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(code);
+      logDebug("✅ Code copied to clipboard!");
+    } catch (err) {
+      logDebug("❌ Failed to copy code: " + err);
+    }
+  }
+
+  // === Template generator ===
+  function generateTemplate(){
+    const useParam=document.getElementById('useParamToggle').checked;
+    const code=document.getElementById('onchainCode');
+    const template=`{-# LANGUAGE DataKinds #-}
+{-# LANGUAGE NoImplicitPrelude #-}
+{-# LANGUAGE TemplateHaskell #-}
+{-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE DeriveAnyClass #-}
+{-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE TypeApplications #-}
+{-# LANGUAGE TypeFamilies #-}
+
+module UniversalValidator where
+
+import           Plutus.V2.Ledger.Api           as PlutusV2
+import           Plutus.V2.Ledger.Contexts      as PlutusV2
+import           PlutusTx
+import           PlutusTx.Prelude               hiding (Semigroup(..), unless)
+import           Prelude                        (IO, FilePath, String, putStrLn)
+import qualified Ledger                         as Ledger
+import qualified Ledger.Address                 as Ledger
+import qualified Ledger.Typed.Scripts           as Scripts
+import qualified PlutusTx.Builtins              as Builtins
+import           Cardano.Api.Shelley            (PlutusScript (..), PlutusScriptV2)
+import           Cardano.Api                    (writeFileTextEnvelope)
+
+------------------------------------------------------------
+-- 1. Core Type Definitions
+------------------------------------------------------------
+
+data ParamDatum = ParamDatum { pdOwner :: PubKeyHash, pdInfo :: BuiltinByteString }
+PlutusTx.unstableMakeIsData ''ParamDatum
+PlutusTx.makeLift ''ParamDatum
+
+data Datum = Datum { dValue :: Integer, dNote :: BuiltinByteString }
+PlutusTx.unstableMakeIsData ''Datum
+
+data Redeemer = Redeemer { rAction :: Integer }
+PlutusTx.unstableMakeIsData ''Redeemer
+
+------------------------------------------------------------
+-- 2. Core Validator Logic (${useParam?"Param":"Non-Param"} Mode)
+------------------------------------------------------------
+
+${useParam?
+`{-# INLINABLE mkValidatorParam #-}
+mkValidatorParam :: ParamDatum -> Datum -> Redeemer -> ScriptContext -> Bool
+mkValidatorParam param datum redeemer ctx =
+    traceIfFalse "unauthorized signer" (txSignedBy (scriptContextTxInfo ctx) (pdOwner param)) &&
+    traceIfFalse "invalid redeemer" (rAction redeemer >= 0)
+`:
+`{-# INLINABLE mkValidatorSimple #-}
+mkValidatorSimple :: Datum -> Redeemer -> ScriptContext -> Bool
+mkValidatorSimple datum redeemer ctx =
+    traceIfFalse "invalid redeemer" (rAction redeemer >= 0)
+`}
+
+------------------------------------------------------------
+-- 3. Wrapper & Compile
+------------------------------------------------------------
+
+{-# INLINABLE wrapParamValidator #-}
+wrapParamValidator :: BuiltinData -> BuiltinData -> BuiltinData -> BuiltinData -> ()
+wrapParamValidator p d r c = check $ mkValidatorParam
+  (unsafeFromBuiltinData p)
+  (unsafeFromBuiltinData d)
+  (unsafeFromBuiltinData r)
+  (unsafeFromBuiltinData c)
+
+{-# INLINABLE wrapSimpleValidator #-}
+wrapSimpleValidator :: BuiltinData -> BuiltinData -> BuiltinData -> ()
+wrapSimpleValidator d r c = check $ mkValidatorSimple
+  (unsafeFromBuiltinData d)
+  (unsafeFromBuiltinData r)
+  (unsafeFromBuiltinData c)
+
+{-# INLINABLE compileValidator #-}
+compileValidator :: Bool -> ParamDatum -> Validator
+compileValidator useParam param =
+  if useParam
+    then PlutusV2.mkValidatorScript ($$(PlutusTx.compile [|| wrapParamValidator ||]) \`PlutusTx.applyCode\` PlutusTx.liftCode param)
+    else PlutusV2.mkValidatorScript ($$(PlutusTx.compile [|| wrapSimpleValidator ||]))
+
+------------------------------------------------------------
+-- 4. Example Usage
+------------------------------------------------------------
+
+exampleParam :: ParamDatum
+exampleParam = ParamDatum { pdOwner = "00000000000000000000000000000000000000000000000000000000", pdInfo = "Example Param" }
+
+useParam :: Bool
+useParam = ${useParam}
+
+validator :: Validator
+validator = compileValidator useParam exampleParam
+
+validatorScript :: Script
+validatorScript = PlutusV2.unValidatorScript validator
+
+validatorHash :: ValidatorHash
+validatorHash = Scripts.validatorHash validator
+
+validatorBech32Addr :: Ledger.Address
+validatorBech32Addr = Ledger.scriptHashAddress validatorHash
+
+------------------------------------------------------------
+-- 5. Write Validator
+------------------------------------------------------------
+
+writeValidator :: FilePath -> IO ()
+writeValidator path = do
+  let ps = PlutusScriptSerialised $ PlutusV2.serialiseCompiledCode $
+        if useParam
+          then $$(PlutusTx.compile [|| wrapParamValidator ||]) \`PlutusTx.applyCode\` PlutusTx.liftCode exampleParam
+          else $$(PlutusTx.compile [|| wrapSimpleValidator ||])
+  res <- writeFileTextEnvelope path Nothing (PlutusScript PlutusScriptV2 ps)
+  case res of
+    Left e  -> putStrLn ("Error writing validator: " ++ show e)
+    Right _ -> putStrLn ("Validator written to " ++ path)
+`;
+    code.value=template;
+    logDebug(`Generated full ${useParam?"Param":"Non-Param"} Validator module.`);
+  }
+</script>
+</body>
+</html>

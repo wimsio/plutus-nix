@@ -1,0 +1,10 @@
+{
+  "id": "382eb96695844dc1b5831030efe53cf1",
+  "op": "compile",
+  "target": "starter",
+  "started": 1797228739.8940392,
+  "status": "fail",
+  "network": "preprod",
+  "message": "Automated CLI missing; start inside the pinned Nix shell or install CLI",
+  "finished": 1797228740.0279
+}

@@ -1,0 +1,10 @@
+{
+  "id": "a59af396df9f4cacb6c52628fc642d91",
+  "op": "compile",
+  "target": "vesting",
+  "started": 1797229330.168514,
+  "status": "fail",
+  "network": "preprod",
+  "message": "Automated CLI missing; start inside the pinned Nix shell or install CLI",
+  "finished": 1797229330.3410552
+}

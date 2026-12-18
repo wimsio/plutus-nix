@@ -1,0 +1,8 @@
+dist-newstyle/
+logs/
+artifacts/*
+!artifacts/README.md
+cabal.project.local
+result
+*.backup
+.ghc.environment.*

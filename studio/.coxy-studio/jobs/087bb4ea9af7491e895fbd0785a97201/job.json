@@ -1,0 +1,10 @@
+{
+  "id": "087bb4ea9af7491e895fbd0785a97201",
+  "op": "utxos",
+  "target": "",
+  "started": 1797268675.1351585,
+  "status": "fail",
+  "network": "preprod",
+  "message": "Command failed (exit 1); see live log",
+  "finished": 1797268675.271221
+}

@@ -1,0 +1,355 @@
+#!/usr/bin/env bash
+# Coxy Plutus Automated CLI. Builds as the invoking user, never as root.
+set -euo pipefail
+umask 077
+ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+cd "$ROOT"
+VERSION=0.3.0
+JOBS=${COXY_JOBS:-1}
+SKIP_UPDATE=0
+CONFIGURE_CACHES=0
+NIX_MODE=auto
+YES=0
+CACHE_URLS='https://cache.iog.io https://cache.zw3rk.com'
+CACHE_KEYS='hydra.iohk.io:f/Ea+s+dFdN+3Y/G+FDgSq+a5NEWhJGzdjvKNGv0/EQ= loony-tools:pr9m4BkM/5/eSTZlkQyRt57Jz7OMBxNSUiMC4FkcNfk='
+CLI_LOGS="$ROOT/logs/cli"
+SNAPSHOT=''
+INSTALLER=''
+RUN_DIR=''
+
+say() { printf '%s\n' "$*"; }
+warn() { printf 'WARNING: %s\n' "$*" >&2; }
+die() { printf 'ERROR: %s\n' "$*" >&2; exit 2; }
+cleanup() {
+  [[ -z "$SNAPSHOT" ]] || rm -rf -- "$SNAPSHOT"
+  [[ -z "$INSTALLER" ]] || rm -f -- "$INSTALLER"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+usage() {
+  cat <<'HELP'
+Coxy Plutus Automated CLI 0.3.0 | GHC 9.6.7 | Plutus 1.72.0.0
+Usage: ./plutus COMMAND [OPTIONS]
+
+  setup         Install missing host tools and Nix, then run the full workflow
+  bootstrap     Install missing host tools and Nix only
+  all           Doctor -> cabal update -> build all -> export -> tests
+  doctor        Check Nix shell, exact GHC and required crypto libraries
+  update        Run cabal update for Hackage and CHaP
+  build         Run cabal build all --enable-tests
+  export        Run compiler smoke check and all 16 contract exporters
+  test          Run all seven Cabal test suites independently
+  shell         Open a Bash shell in the pinned Nix environment
+  cabal ...     Pass arguments to Cabal inside the pinned Nix environment
+  targets       List contract targets and test suites
+  status        Show latest automated run status
+  diagnostics   Generate a local error report for the latest run
+  self-test     Run CLI control-flow tests (no Nix or network required)
+  version       Show CLI version
+  help          Show this message
+
+Options (setup/bootstrap/all/doctor/update/build/export/test/shell):
+  --jobs N               Parallel Nix/Cabal jobs (default: 1)
+  --skip-update          Reuse existing indices (setup/all only)
+  --configure-caches     Explicitly trust the two bundled binary caches in
+                         the system Nix daemon (setup/bootstrap only)
+  --nix-mode MODE        auto, daemon or single (setup/bootstrap only)
+  --yes                  Use unattended upstream Nix installer and apt -y
+                         (sudo authentication may still be required)
+
+Examples:
+  bash install.sh --configure-caches --jobs 2
+  ./plutus all --skip-update --jobs 2
+  ./plutus cabal build exe:compile-escrow-v3 -j1
+  ./plutus shell
+
+Run as a normal user. Host installation targets Ubuntu/Debian x86_64 Linux;
+WSL2 with systemd is supported in design but not live-tested. No automatic
+Nix lock update, system upgrade, cache deletion, deployment or wallet access.
+HELP
+}
+
+# Stage runner records actual exit codes, including pipe/tee failures.
+stage() {
+  local name=$1 rc
+  shift
+  say "=== $name ==="
+  printf '%s\tRUNNING\t-\n' "$name" >> "$RUN_DIR/stages.tsv"
+  if "$@" 2>&1 | tee "$RUN_DIR/stage-$name.log"; then
+    printf '%s\tPASS\t0\n' "$name" >> "$RUN_DIR/stages.tsv"
+    return 0
+  else
+    rc=$?
+    printf '%s\tFAIL\t%s\n' "$name" "$rc" >> "$RUN_DIR/stages.tsv"
+    warn "$name failed (exit $rc); see $RUN_DIR/stage-$name.log"
+    return "$rc"
+  fi
+}
+
+inside() {
+  local action=$1 failed=0
+  RUN_DIR=$2; JOBS=$3; SKIP_UPDATE=$4
+  [[ "$RUN_DIR" == "$CLI_LOGS"/run-* && -d "$RUN_DIR" ]] || die 'Invalid internal run directory'
+  [[ "$JOBS" =~ ^[1-9][0-9]*$ ]] || die 'Invalid job count'
+  export COXY_JOBS="$JOBS" COXY_LOG_DIR="$RUN_DIR" COXY_ARTIFACT_DIR="$ROOT/artifacts/${RUN_DIR##*/}"
+  stage doctor bash scripts/check-env.sh || return 1
+  case "$action" in
+    doctor) return 0 ;;
+    update) stage update cabal update ;;
+    build) stage build cabal build all --enable-tests -j"$JOBS" ;;
+    export) stage export bash scripts/compile-all.sh ;;
+    test) stage test bash scripts/test-all.sh ;;
+    all)
+      if (( SKIP_UPDATE )); then
+        printf 'update\tSKIP\t-\n' >> "$RUN_DIR/stages.tsv"
+      else
+        stage update cabal update || return 1
+      fi
+      # If the aggregate build fails, the per-target runs can still diagnose
+      # unrelated contracts/suites. A failed aggregate build remains a failure.
+      stage build cabal build all --enable-tests -j"$JOBS" || failed=1
+      stage export bash scripts/compile-all.sh || failed=1
+      stage test bash scripts/test-all.sh || failed=1
+      return "$failed" ;;
+    *) die 'Unknown internal action' ;;
+  esac
+}
+
+# Internal entry point invoked only after nix develop creates the environment.
+if [[ ${1:-} == __inside ]]; then
+  [[ $# -eq 5 ]] || die 'Invalid internal invocation'
+  (( EUID != 0 )) || die 'Do not run builds as root'
+  inside "$2" "$3" "$4" "$5"
+  exit $?
+fi
+
+ACTION=${1:-help}
+if (( $# )); then shift; fi
+if [[ "$ACTION" == cabal ]]; then
+  CABAL_ARGS=("$@")
+else
+  while (( $# )); do
+    case "$1" in
+      --jobs) [[ $# -ge 2 ]] || die '--jobs requires a number'; JOBS=$2; shift 2 ;;
+      --skip-update) SKIP_UPDATE=1; shift ;;
+      --configure-caches) CONFIGURE_CACHES=1; shift ;;
+      --nix-mode) [[ $# -ge 2 ]] || die '--nix-mode requires a value'; NIX_MODE=$2; shift 2 ;;
+      --yes) YES=1; shift ;;
+      -h|--help) usage; exit 0 ;;
+      *) die "Unknown option: $1" ;;
+    esac
+  done
+fi
+[[ "$JOBS" =~ ^[1-9][0-9]*$ ]] || die 'Job count must be a positive integer'
+case "$NIX_MODE" in auto|daemon|single) ;; *) die 'Use --nix-mode auto, daemon or single' ;; esac
+if (( CONFIGURE_CACHES || YES )) || [[ "$NIX_MODE" != auto ]]; then
+  [[ "$ACTION" == setup || "$ACTION" == bootstrap ]] || die 'Host-install options require setup or bootstrap'
+fi
+if (( SKIP_UPDATE )); then
+  [[ "$ACTION" == setup || "$ACTION" == all ]] || die '--skip-update requires setup or all'
+fi
+
+latest_run() {
+  local name
+  [[ -f "$CLI_LOGS/latest" ]] || die 'No automated runs yet'
+  IFS= read -r name < "$CLI_LOGS/latest" || die 'Cannot read latest run'
+  [[ "$name" =~ ^run-[0-9]{8}T[0-9]{6}-[0-9]+$ && -d "$CLI_LOGS/$name" ]] || die 'Invalid latest run reference'
+  RUN_DIR="$CLI_LOGS/$name"
+}
+
+show_status() {
+  latest_run
+  say "Run: $RUN_DIR"
+  if [[ -f "$RUN_DIR/result" ]]; then cat "$RUN_DIR/result"; else say 'Result: IN PROGRESS or interrupted'; fi
+  cat "$RUN_DIR/stages.tsv"
+  for summary in compile-summary.tsv test-summary.tsv; do
+    if [[ -f "$RUN_DIR/$summary" ]]; then printf '\n=== %s ===\n' "$summary"; cat "$RUN_DIR/$summary"; fi
+  done
+}
+
+diagnostics() {
+  latest_run
+  bash scripts/collect-errors.sh "$RUN_DIR"
+}
+
+case "$ACTION" in
+  help|-h|--help) usage; exit 0 ;;
+  version|--version) say "Coxy Plutus Automated CLI $VERSION"; exit 0 ;;
+  targets) printf 'Contracts:\n'; cat scripts/targets.txt; printf '\nTest suites:\n'; cat scripts/test-targets.txt; exit 0 ;;
+  status) show_status; exit 0 ;;
+  diagnostics) diagnostics; exit 0 ;;
+  self-test) exec bash scripts/cli-self-test.sh ;;
+  setup|bootstrap|all|doctor|update|build|export|test|shell|cabal) ;;
+  *) die "Unknown command: $ACTION (see ./plutus help)" ;;
+esac
+
+(( EUID != 0 )) || die 'Run as a normal user, not sudo/root. Only host installation invokes sudo.'
+[[ $(uname -s) == Linux && $(uname -m) == x86_64 ]] || die 'This release targets x86_64 Linux (including WSL2)'
+for f in flake.nix flake.lock nix/shell.nix cabal.project coxy-plutus-nix.cabal; do
+  [[ -f "$f" && ! -L "$f" ]] || die "Missing or symlinked project file: $f"
+done
+
+load_nix() {
+  command -v nix >/dev/null 2>&1 && return 0
+  local profile
+  # Official installer profile files only; no shell history or private config.
+  for profile in /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh "$HOME/.nix-profile/etc/profile.d/nix.sh" "$HOME/.local/state/nix/profiles/profile/etc/profile.d/nix.sh"; do
+    if [[ -r "$profile" ]]; then
+      # Some upstream profile scripts expect unset variables to expand to empty.
+      set +u
+      source "$profile"
+      set -u
+      command -v nix >/dev/null 2>&1 && return 0
+    fi
+  done
+  return 1
+}
+
+install_host_tools() {
+  local missing=() cmd pkg
+  # Check executables and CA bundle, not user configuration files.
+  for pair in curl:curl git:git xz:xz-utils flock:util-linux; do
+    cmd=${pair%%:*}; pkg=${pair#*:}
+    command -v "$cmd" >/dev/null 2>&1 || missing+=("$pkg")
+  done
+  [[ -s /etc/ssl/certs/ca-certificates.crt ]] || missing+=(ca-certificates)
+  if (( ${#missing[@]} )); then
+    command -v apt-get >/dev/null || die 'Install missing prerequisites using your distribution package manager'
+    command -v sudo >/dev/null || die 'sudo required to install host prerequisites'
+    say "Installing missing packages: ${missing[*]}"
+    sudo apt-get update
+    if (( YES )); then sudo apt-get install -y --no-install-recommends "${missing[@]}"; else sudo apt-get install --no-install-recommends "${missing[@]}"; fi
+  else
+    say 'Host prerequisites already present'
+  fi
+}
+
+configure_daemon_caches() {
+  command -v sudo >/dev/null || die 'sudo is required for --configure-caches'
+  [[ -d /run/systemd/system ]] || die 'Systemd is required for automatic daemon cache configuration'
+  # Explicit opt-in: install only the known public cache endpoints and keys.
+  # Do not read/dump/backup system config or grant trusted-users permissions.
+  local include='include /etc/nix/coxy-plutus-caches.conf' rc=0
+  if ! sudo test -d /etc/nix; then sudo install -d -m 0755 /etc/nix; fi
+  printf '# Coxy Plutus CLI: opt-in binary caches\nextra-substituters = %s\nextra-trusted-public-keys = %s\n' "$CACHE_URLS" "$CACHE_KEYS" | sudo tee /etc/nix/coxy-plutus-caches.conf >/dev/null
+  sudo chmod 0644 /etc/nix/coxy-plutus-caches.conf
+  if sudo test -f /etc/nix/nix.conf; then
+    sudo grep -Fxq "$include" /etc/nix/nix.conf || rc=$?
+    (( rc <= 1 )) || die 'Cannot check Nix configuration include'
+  else
+    rc=1
+  fi
+  if (( rc == 1 )); then printf '\n%s\n' "$include" | sudo tee -a /etc/nix/nix.conf >/dev/null; fi
+  sudo systemctl restart nix-daemon.service
+  say 'Configured the two signed binary caches in the Nix daemon'
+}
+
+bootstrap() {
+  install_host_tools
+  local mode=$NIX_MODE
+  if load_nix; then
+    say 'Reusing existing Nix installation'
+    nix --version
+  else
+    [[ ! -e /nix ]] || die 'Existing /nix without a working client. Repair/activate Nix; refusing to reinstall over it.'
+    command -v sudo >/dev/null || die 'sudo required by official Nix installer'
+    if [[ "$mode" == auto ]]; then
+      if [[ -d /run/systemd/system ]]; then mode=daemon; else mode=single; fi
+    fi
+    [[ "$mode" != daemon || -d /run/systemd/system ]] || die 'Daemon installation requires systemd; use --nix-mode single if appropriate'
+    [[ "$mode" != single || "$CONFIGURE_CACHES" == 0 ]] || die 'Single-user Nix does not need daemon cache configuration; omit --configure-caches'
+    if [[ "$mode" == single ]]; then warn 'Single-user Nix has weaker isolation than the multi-user installation'; fi
+    INSTALLER=$(mktemp /tmp/coxy-nix-install.XXXXXXXX)
+    say 'Downloading official Nix installer over HTTPS (Nix version selected by upstream)'
+    curl --fail --show-error --silent --location --proto '=https' --proto-redir '=https' --retry 3 https://nixos.org/nix/install -o "$INSTALLER"
+    local mode_arg=--daemon
+    [[ "$mode" != single ]] || mode_arg=--no-daemon
+    if (( YES )); then
+      NIX_INSTALLER_YES=1 NIX_INSTALLER_NO_CHANNEL_ADD=1 sh "$INSTALLER" "$mode_arg"
+    else
+      NIX_INSTALLER_NO_CHANNEL_ADD=1 sh "$INSTALLER" "$mode_arg"
+    fi
+    load_nix || die 'Nix installed but not on PATH. Open a new terminal and rerun ./plutus setup.'
+  fi
+  if (( CONFIGURE_CACHES )); then
+    [[ "$mode" != single ]] || die 'Daemon cache configuration cannot be used with single-user mode'
+    [[ -S /nix/var/nix/daemon-socket/socket ]] || die 'No Nix daemon socket; omit --configure-caches for a single-user installation'
+    say "Opt-in: trusting signed objects from $CACHE_URLS; restarting the Nix daemon"
+    configure_daemon_caches
+  fi
+  nix --extra-experimental-features 'nix-command flakes' store ping || die 'Nix store unavailable. Check nix-daemon.service or open a fresh terminal.'
+  say 'PASS: Nix store reachable'
+}
+
+if [[ "$ACTION" == setup || "$ACTION" == bootstrap ]]; then
+  bootstrap
+  [[ "$ACTION" != bootstrap ]] || exit 0
+  ACTION=all
+else
+  load_nix || die 'Nix not found. Run bash install.sh or ./plutus bootstrap first.'
+fi
+command -v flock >/dev/null || die 'flock is missing; run ./plutus bootstrap'
+# Advisory only: Nix store and Cabal cache sizes vary with cache hits.
+if [[ -d /nix ]]; then
+  avail=$(df -Pk /nix 2>/dev/null | awk 'NR==2 {print $4}') || avail=''
+  if [[ "$avail" =~ ^[0-9]+$ ]] && (( avail < 41943040 )); then
+    warn 'Less than 40 GiB free on the Nix store filesystem. A cold build can require much more.'
+  fi
+fi
+
+# One automated run at a time; never race with another CLI build.
+mkdir -p "$CLI_LOGS" artifacts
+exec 9>"$CLI_LOGS/.lock"
+flock -n 9 || die 'Another Plutus CLI session is active in this project'
+
+# Keep the Nix flake source small and avoid copying build caches, local settings,
+# logs, wallet files, or .git into /nix/store. Only the known project source is
+# staged. Cabal commands run from the real project directory, not the snapshot.
+[[ ! -e cabal.project.local && ! -L cabal.project.local ]] || die 'cabal.project.local exists. Move it aside yourself to use the pinned project.'
+SNAPSHOT=$(mktemp -d /tmp/coxy-plutus-source.XXXXXXXX)
+for f in flake.nix flake.lock nix/shell.nix cabal.project coxy-plutus-nix.cabal LICENSE; do
+  [[ -f "$f" && ! -L "$f" ]] || die "Missing or symlinked source: $f"
+  cp --parents -- "$f" "$SNAPSHOT"
+done
+if [[ -e cabal.project.freeze || -L cabal.project.freeze ]]; then
+  [[ -f cabal.project.freeze && ! -L cabal.project.freeze ]] || die 'Invalid cabal.project.freeze'
+  cp -- cabal.project.freeze "$SNAPSHOT/"
+fi
+for dir in src app smoke test; do
+  [[ -d "$dir" && ! -L "$dir" ]] || die "Missing source directory: $dir"
+  # Reject symlinked Haskell files/directories; avoid following outside tree.
+  [[ -z $(find "$dir" -type l -print -quit) ]] || die "Symlink found in $dir; review source tree first"
+  find "$dir" -type f -name '*.hs' -exec cp --parents -t "$SNAPSHOT" -- {} +
+done
+nix_args=(--extra-experimental-features 'nix-command flakes' develop --accept-flake-config --no-update-lock-file --no-write-lock-file --max-jobs "$JOBS" --cores "$JOBS" "path:$SNAPSHOT#ghc96")
+say "Pinned environment: GHC 9.6.7 / Plutus 1.72.0.0 | jobs=$JOBS"
+say 'Using existing flake.lock; no lock updates. Nix will accept the cache settings declared in flake.nix.'
+if [[ "$ACTION" == shell ]]; then
+  nix "${nix_args[@]}" --command bash
+  exit $?
+fi
+if [[ "$ACTION" == cabal ]]; then
+  nix "${nix_args[@]}" --command bash -c 'bash scripts/check-env.sh && exec cabal "$@"' bash "${CABAL_ARGS[@]}"
+  exit $?
+fi
+RUN_DIR="$CLI_LOGS/run-$(date -u +%Y%m%dT%H%M%S)-$$"
+mkdir "$RUN_DIR"
+printf '%s\n' "${RUN_DIR##*/}" > "$CLI_LOGS/latest.tmp"
+mv -f -- "$CLI_LOGS/latest.tmp" "$CLI_LOGS/latest"
+printf 'stage\tresult\texit_code\n' > "$RUN_DIR/stages.tsv"
+printf 'nix-session\tRUNNING\t-\n' >> "$RUN_DIR/stages.tsv"
+# Nix evaluation can fail before any Cabal stage; capture it separately.
+if nix "${nix_args[@]}" --command bash "$ROOT/plutus" __inside "$ACTION" "$RUN_DIR" "$JOBS" "$SKIP_UPDATE" 2>&1 | tee "$RUN_DIR/nix-session.log"; then
+  printf 'nix-session\tPASS\t0\n' >> "$RUN_DIR/stages.tsv"
+  printf 'Result: PASS\n' > "$RUN_DIR/result"
+  say "PASS: $ACTION | Logs: $RUN_DIR"
+else
+  rc=$?
+  printf 'nix-session\tFAIL\t%s\n' "$rc" >> "$RUN_DIR/stages.tsv"
+  printf 'Result: FAIL (exit %s)\n' "$rc" > "$RUN_DIR/result"
+  bash scripts/collect-errors.sh "$RUN_DIR" || warn 'Could not generate diagnostics'
+  warn "Failed: $ACTION | Logs: $RUN_DIR | Run ./plutus status and ./plutus diagnostics"
+  exit "$rc"
+fi

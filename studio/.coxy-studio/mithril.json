@@ -1,0 +1,8 @@
+{
+  "network": "preprod",
+  "container": "coxy-preprod-d43b827283de-bootstrap",
+  "database": "coxy-preprod-d43b827283de-mithril-1797261346",
+  "started": 1797268388.6808722,
+  "ipv4": "192.178.54.91",
+  "activated": true
+}

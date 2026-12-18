@@ -6,9 +6,12 @@
 module Mint where
 
 import qualified Plutus.V2.Ledger.Api as PlutusV2
-import           PlutusTx             (BuiltinData, compile)
+         
 import           Prelude              (IO)
 import           Utilities            (writeValidatorToFile)
+import           Plutus.V2.Ledger.Api (BuiltinData)
+import           PlutusTx.TH          (compile)
+
 
 ---------------------------------------------------------------------------------------------------
 -------------------------------- ON-CHAIN CODE / VALIDATOR ----------------------------------------
@@ -20,7 +23,7 @@ mkGiftValidator _ _ _ = ()
 {-# INLINABLE mkGiftValidator #-}
 
 validator :: PlutusV2.Validator
-validator = PlutusV2.mkValidatorScript $$(PlutusTx.compile [|| mkGiftValidator ||])
+validator = PlutusV2.mkValidatorScript $$(PlutusTx.TH.compile [|| mkGiftValidator ||])
 
 ---------------------------------------------------------------------------------------------------
 ------------------------------------- HELPER FUNCTIONS --------------------------------------------

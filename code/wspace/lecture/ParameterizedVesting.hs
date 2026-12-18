@@ -13,14 +13,19 @@ import           Plutus.V2.Ledger.Api        (BuiltinData, POSIXTime, PubKeyHash
                                               TxInfo (txInfoValidRange),
                                               Validator, from, mkValidatorScript)
 import           Plutus.V2.Ledger.Contexts   (txSignedBy)
-import           PlutusTx                    (applyCode, compile, liftCode, makeLift)
 import           PlutusTx.Prelude            (Bool(..), traceIfFalse, ($), (&&), (.))
 import           Prelude                     (String, IO, Either(..), (++), error)
 import           Utilities                   (wrapValidator, writeValidatorToFile)
-
 import qualified PlutusTx.Builtins.Class     as Builtins
 import qualified Data.ByteString.Char8       as C
 import qualified Data.ByteString.Base16      as B16
+import PlutusTx hiding(wrapValidator)
+import PlutusTx.Code       (applyCode)
+import PlutusTx.Lift       (makeLift)
+import PlutusTx.TH         (compile)
+import qualified PlutusTx.Lift as PlutusTx
+
+
 
 --------------------------------------------------------------------------------
 -- ON-CHAIN / VALIDATOR
@@ -57,7 +62,7 @@ validator :: VestingParams -> Validator
 validator params =
   mkValidatorScript
     ( $$(compile [|| mkWrappedParameterizedVestingValidator ||])
-      `applyCode` liftCode params
+      `applyCode` PlutusTx.liftCode params
     )
 
 fromHexPKH :: String -> PubKeyHash

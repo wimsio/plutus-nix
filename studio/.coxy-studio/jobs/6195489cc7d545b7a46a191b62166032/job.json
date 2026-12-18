@@ -1,0 +1,11 @@
+{
+  "id": "6195489cc7d545b7a46a191b62166032",
+  "op": "test",
+  "target": "all",
+  "started": 1797270756.7737043,
+  "status": "fail",
+  "network": "preprod",
+  "jobs": 2,
+  "message": "Command failed (exit 1); see live log",
+  "finished": 1797270813.4251177
+}

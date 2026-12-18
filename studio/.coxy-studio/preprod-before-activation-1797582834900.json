@@ -1,0 +1,9 @@
+{
+  "network": "preprod",
+  "magic": 1,
+  "container": "coxy-preprod-d43b827283de",
+  "database": "coxy-preprod-d43b827283de-db",
+  "ipc": "coxy-preprod-d43b827283de-ipc",
+  "image": "ghcr.io/blinklabs-io/dingo@sha256:7ee212e0ca1c504645fc9ae16688b99b335cbc25a06fb9cad00c4e2848778412",
+  "tag": "ghcr.io/blinklabs-io/dingo:0.94.2"
+}

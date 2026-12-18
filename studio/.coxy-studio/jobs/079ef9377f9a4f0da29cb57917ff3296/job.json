@@ -1,0 +1,10 @@
+{
+  "id": "079ef9377f9a4f0da29cb57917ff3296",
+  "op": "compile",
+  "target": "escrow-v2",
+  "started": 1797227654.8937144,
+  "status": "fail",
+  "network": "preprod",
+  "message": "Automated CLI missing; start inside the pinned Nix shell or install CLI",
+  "finished": 1797227655.0488489
+}

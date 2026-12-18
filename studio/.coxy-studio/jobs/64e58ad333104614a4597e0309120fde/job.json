@@ -1,0 +1,28 @@
+{
+  "id": "64e58ad333104614a4597e0309120fde",
+  "op": "compile",
+  "target": "escrow-v2",
+  "started": 1797324168.8422086,
+  "status": "pass",
+  "network": "preprod",
+  "jobs": 2,
+  "result": {
+    "artifacts": [
+      {
+        "ref": "64e58ad333104614a4597e0309120fde/escrow-v2-validator.plutus",
+        "name": "escrow-v2-validator.plutus",
+        "target": "escrow-v2",
+        "type": "PlutusScriptV2",
+        "bytes": 11513,
+        "sha": "11fa47f9e9588d876ecfb8f6a95a6b6f795c2e39432340a6b1a62cedcd25a022",
+        "scriptHash": "dc6afedcd65c84dec23a044e6103be09303b07fcc3bea4090c861dfd",
+        "role": "validator",
+        "sample": false,
+        "stamp": "ef5135c0742a79935a33d04bfcaa96c60c51fe1066a578f47d02bccf988af202"
+      }
+    ],
+    "dataFiles": [],
+    "decodeOnly": false
+  },
+  "finished": 1797324189.2994542
+}

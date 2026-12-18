@@ -1,0 +1,10 @@
+{
+  "id": "d43bf98b099848c28f5e020d5974cadf",
+  "op": "build",
+  "target": "all",
+  "started": 1797260067.903442,
+  "status": "fail",
+  "network": "preprod",
+  "message": "Command failed (exit 1); see live log",
+  "finished": 1797260091.9915957
+}

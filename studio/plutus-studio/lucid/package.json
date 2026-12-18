@@ -1,0 +1,9 @@
+{
+  "name": "coxy-lucid-runtime",
+  "version": "0.4.4",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=20"},
+  "dependencies": {"@lucid-evolution/lucid": "0.4.29"},
+  "scripts": {"check": "node worker.mjs check"}
+}

@@ -1,0 +1,27 @@
+{
+  "id": "a5006f4248754d56b5a3a4de2deccced",
+  "op": "compile",
+  "target": "vesting",
+  "started": 1797268878.75442,
+  "status": "pass",
+  "network": "preprod",
+  "result": {
+    "artifacts": [
+      {
+        "ref": "a5006f4248754d56b5a3a4de2deccced/vesting.plutus",
+        "name": "vesting.plutus",
+        "target": "vesting",
+        "type": "PlutusScriptV2",
+        "bytes": 3928,
+        "sha": "a2b48bf4831be2fd395fe2ccd7a5e61c30b7643da963b84be9a50c5ef8e0acfe",
+        "scriptHash": "fc89c74fb8e20eb63dd66d0422240f05c9aed5564ef2e339655605af",
+        "role": "validator",
+        "sample": false,
+        "stamp": "f38ee9cde184709a58941f28ac8fc7a68f95327eeb69fbc8742c06f27cf68ee1"
+      }
+    ],
+    "dataFiles": [],
+    "decodeOnly": false
+  },
+  "finished": 1797268886.378908
+}

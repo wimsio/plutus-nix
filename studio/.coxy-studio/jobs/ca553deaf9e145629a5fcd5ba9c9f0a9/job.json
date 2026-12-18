@@ -1,0 +1,27 @@
+{
+  "id": "ca553deaf9e145629a5fcd5ba9c9f0a9",
+  "op": "compile",
+  "target": "auction",
+  "started": 1797268730.0806785,
+  "status": "pass",
+  "network": "preprod",
+  "result": {
+    "artifacts": [
+      {
+        "ref": "ca553deaf9e145629a5fcd5ba9c9f0a9/auction-example.plutus",
+        "name": "auction-example.plutus",
+        "target": "auction",
+        "type": "PlutusScriptV2",
+        "bytes": 4438,
+        "sha": "4afe1c047ab246f7c12692a68bd3dfda04cf6517ff66d86dd452e5705e0b02f6",
+        "scriptHash": "e2a233a06fc7e33d999cb2a1eef64d3d3d90081b6c2247373c345b67",
+        "role": "validator",
+        "sample": true,
+        "stamp": "f38ee9cde184709a58941f28ac8fc7a68f95327eeb69fbc8742c06f27cf68ee1"
+      }
+    ],
+    "dataFiles": [],
+    "decodeOnly": false
+  },
+  "finished": 1797268737.9130785
+}

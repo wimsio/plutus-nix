@@ -1,0 +1,27 @@
+{
+  "id": "c589b8a845ba47f7a962c7e1bf5f8dcb",
+  "op": "compile",
+  "target": "dispute",
+  "started": 1797268870.7668905,
+  "status": "pass",
+  "network": "preprod",
+  "result": {
+    "artifacts": [
+      {
+        "ref": "c589b8a845ba47f7a962c7e1bf5f8dcb/dispute-validator.plutus",
+        "name": "dispute-validator.plutus",
+        "target": "dispute",
+        "type": "PlutusScriptV2",
+        "bytes": 4569,
+        "sha": "ae5dcda58a57250b0b948ee425471cfeef924a600a24a9da892bc06b41ea3870",
+        "scriptHash": "23d594653215dfb10277eec58fd20049aea593c66d1c47d6624015d1",
+        "role": "validator",
+        "sample": false,
+        "stamp": "f38ee9cde184709a58941f28ac8fc7a68f95327eeb69fbc8742c06f27cf68ee1"
+      }
+    ],
+    "dataFiles": [],
+    "decodeOnly": false
+  },
+  "finished": 1797268878.0820105
+}

@@ -7,16 +7,16 @@ import Test.Tasty.HUnit        (testCase, (@?=))
 
 import Vesting                 (mkVestingValidator, VestingDatum(..), Actions(..))
 
-import Plutus.V2.Ledger.Api      ( POSIXTime(..)
+import PlutusLedgerApi.V2      ( POSIXTime(..)
                                  , PubKeyHash(..)
                                  , ScriptContext(..)
                                  , TxInfo(..)
                                  , TxOutRef(..)
                                  )
-import Plutus.V2.Ledger.Contexts (ScriptPurpose(Spending))
-import Plutus.V1.Ledger.Interval (to, from)
+import PlutusLedgerApi.V2.Contexts (ScriptPurpose(Spending))
+import PlutusLedgerApi.V1.Interval (to, from)
 
-import qualified PlutusTx.Builtins.Class as Builtins
+import qualified PlutusTx.Builtins as Builtins
 import qualified Data.ByteString.Char8   as C
 import qualified PlutusTx.AssocMap       as AssocMap
 
